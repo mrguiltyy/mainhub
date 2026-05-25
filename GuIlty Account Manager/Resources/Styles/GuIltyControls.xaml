@@ -237,7 +237,8 @@
                                 <Thumb>
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
-                                            <Border Background="#3b2d6e" CornerRadius="3" Margin="1"/>
+                                            <Border Background="{DynamicResource AccentBrush}"
+                                                    CornerRadius="3" Margin="1" Opacity="0.45"/>
                                         </ControlTemplate>
                                     </Thumb.Template>
                                 </Thumb>

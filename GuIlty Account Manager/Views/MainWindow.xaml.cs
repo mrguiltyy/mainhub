@@ -395,6 +395,27 @@ namespace GuIltyAccountManager.Views
                 RefreshInstanceList();
                 RefreshWindowLayoutText();
             }
+            UIElement? page = tag switch
+            {
+                "Accounts"  => PageAccounts,
+                "Servers"   => PageServers,
+                "Instances" => PageInstances,
+                "Macros"    => PageMacros,
+                "Settings"  => PageSettings,
+                _           => null
+            };
+            if (page != null) AnimatePageIn(page);
+        }
+
+        private static void AnimatePageIn(UIElement page)
+        {
+            var anim = new System.Windows.Media.Animation.DoubleAnimation(0, 1,
+                new System.Windows.Duration(TimeSpan.FromMilliseconds(170)))
+            {
+                EasingFunction = new System.Windows.Media.Animation.CubicEase
+                    { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+            };
+            page.BeginAnimation(UIElement.OpacityProperty, anim);
         }
 
         private void UpdateNavState(string tag)

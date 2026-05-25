@@ -21,4 +21,7 @@
     <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}"/>
     <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}"/>
     <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}"/>
+    <SolidColorBrush x:Key="SidebarBrush" Color="#060B12"/>
+    <SolidColorBrush x:Key="WindowBorderBrush" Color="#1E3A5F"/>
+    <SolidColorBrush x:Key="CardRaisedBrush" Color="#162030"/>
 </ResourceDictionary>

@@ -40,6 +40,7 @@
     <SolidColorBrush x:Key="WarningBrush"        Color="{StaticResource WarningColor}"/>
     <SolidColorBrush x:Key="InfoBrush"           Color="{StaticResource InfoColor}"/>
     <SolidColorBrush x:Key="SidebarBrush"        Color="{StaticResource SidebarColor}"/>
+    <SolidColorBrush x:Key="WindowBorderBrush"   Color="#2a2060"/>
 
     <!-- ── MaterialDesign overrides ─────────────────────────────── -->
     <SolidColorBrush x:Key="MaterialDesignBackground"      Color="{StaticResource BackgroundColor}"/>

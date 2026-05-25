@@ -91,6 +91,11 @@ namespace GuIltyAccountManager
                     theme.SetPrimaryColor(Color.FromRgb(6, 182, 212));
                     theme.SetSecondaryColor(Color.FromRgb(14, 165, 233));
                     break;
+                case "Light Purple":
+                    theme.SetBaseTheme(Theme.Light);
+                    theme.SetPrimaryColor(Color.FromRgb(124, 58, 237));
+                    theme.SetSecondaryColor(Color.FromRgb(139, 92, 246));
+                    break;
                 default: // Dark Purple
                     theme.SetPrimaryColor(Color.FromRgb(139, 92, 246));
                     theme.SetSecondaryColor(Color.FromRgb(124, 58, 237));
@@ -101,10 +106,11 @@ namespace GuIltyAccountManager
 
             string file = themeName switch
             {
-                "Dark Red"  => "DarkRed",
-                "All Black" => "AllBlack",
-                "Dark Blue" => "DarkBlue",
-                _           => "DarkPurple"
+                "Dark Red"     => "DarkRed",
+                "All Black"    => "AllBlack",
+                "Dark Blue"    => "DarkBlue",
+                "Light Purple" => "LightPurple",
+                _              => "DarkPurple"
             };
 
             var dicts = Current.Resources.MergedDictionaries;
