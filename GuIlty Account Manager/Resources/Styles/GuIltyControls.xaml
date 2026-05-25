@@ -6,26 +6,24 @@
          Usage: Style="{StaticResource GuIltyPrimaryButton}"
     ══════════════════════════════════════════════════════════════ -->
     <Style x:Key="GuIltyPrimaryButton" TargetType="Button">
-        <Setter Property="Background"           Value="{DynamicResource AccentBrush}"/>
-        <Setter Property="Foreground"           Value="White"/>
-        <Setter Property="FontSize"             Value="13"/>
-        <Setter Property="FontWeight"           Value="SemiBold"/>
-        <Setter Property="Padding"              Value="18,8"/>
-        <Setter Property="Cursor"               Value="Hand"/>
-        <Setter Property="BorderThickness"      Value="0"/>
-        <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
-        <Setter Property="RenderTransform">
-            <Setter.Value>
-                <ScaleTransform ScaleX="1" ScaleY="1"/>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Background"      Value="{DynamicResource AccentBrush}"/>
+        <Setter Property="Foreground"      Value="White"/>
+        <Setter Property="FontSize"        Value="13"/>
+        <Setter Property="FontWeight"      Value="SemiBold"/>
+        <Setter Property="Padding"         Value="18,8"/>
+        <Setter Property="Cursor"          Value="Hand"/>
+        <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Root"
                             Background="{TemplateBinding Background}"
                             CornerRadius="9"
-                            Padding="{TemplateBinding Padding}">
+                            Padding="{TemplateBinding Padding}"
+                            RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="RootScale" ScaleX="1" ScaleY="1"/>
+                        </Border.RenderTransform>
                         <Border.Effect>
                             <DropShadowEffect x:Name="Glow"
                                               BlurRadius="0" ShadowDepth="0"
@@ -49,9 +47,11 @@
                                         <DoubleAnimation Storyboard.TargetName="Glow"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0" Duration="0:0:0.15"/>
-                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                        <DoubleAnimation Storyboard.TargetName="RootScale"
+                                                         Storyboard.TargetProperty="ScaleX"
                                                          To="1" Duration="0:0:0.12"/>
-                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                        <DoubleAnimation Storyboard.TargetName="RootScale"
+                                                         Storyboard.TargetProperty="ScaleY"
                                                          To="1" Duration="0:0:0.12"/>
                                     </Storyboard>
                                 </VisualState>
@@ -67,7 +67,8 @@
                                         <DoubleAnimation Storyboard.TargetName="Glow"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0.55" Duration="0:0:0.15"/>
-                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                        <DoubleAnimation Storyboard.TargetName="RootScale"
+                                                         Storyboard.TargetProperty="ScaleY"
                                                          To="1.015" Duration="0:0:0.12"/>
                                     </Storyboard>
                                 </VisualState>
@@ -80,9 +81,11 @@
                                         <DoubleAnimation Storyboard.TargetName="Glow"
                                                          Storyboard.TargetProperty="Opacity"
                                                          To="0" Duration="0:0:0.06"/>
-                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                        <DoubleAnimation Storyboard.TargetName="RootScale"
+                                                         Storyboard.TargetProperty="ScaleX"
                                                          To="0.97" Duration="0:0:0.06"/>
-                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                        <DoubleAnimation Storyboard.TargetName="RootScale"
+                                                         Storyboard.TargetProperty="ScaleY"
                                                          To="0.97" Duration="0:0:0.06"/>
                                     </Storyboard>
                                 </VisualState>
@@ -110,23 +113,23 @@
          GuIlty GHOST BUTTON  (outline/secondary)
     ══════════════════════════════════════════════════════════════ -->
     <Style x:Key="GuIltyGhostButton" TargetType="Button">
-        <Setter Property="Background"            Value="Transparent"/>
-        <Setter Property="Foreground"            Value="{DynamicResource TextSecondaryBrush}"/>
-        <Setter Property="FontSize"              Value="13"/>
-        <Setter Property="FontWeight"            Value="Medium"/>
-        <Setter Property="Padding"               Value="18,8"/>
-        <Setter Property="Cursor"                Value="Hand"/>
-        <Setter Property="BorderThickness"       Value="0"/>
-        <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
-        <Setter Property="RenderTransform">
-            <Setter.Value><ScaleTransform ScaleX="1" ScaleY="1"/></Setter.Value>
-        </Setter>
+        <Setter Property="Background"      Value="Transparent"/>
+        <Setter Property="Foreground"      Value="{DynamicResource TextSecondaryBrush}"/>
+        <Setter Property="FontSize"        Value="13"/>
+        <Setter Property="FontWeight"      Value="Medium"/>
+        <Setter Property="Padding"         Value="18,8"/>
+        <Setter Property="Cursor"          Value="Hand"/>
+        <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Root" Background="Transparent" CornerRadius="9"
                             BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                            Padding="{TemplateBinding Padding}">
+                            Padding="{TemplateBinding Padding}"
+                            RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="RootScale" ScaleX="1" ScaleY="1"/>
+                        </Border.RenderTransform>
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualStateGroup.Transitions>
@@ -142,9 +145,11 @@
                                 </VisualState>
                                 <VisualState x:Name="Pressed">
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                        <DoubleAnimation Storyboard.TargetName="RootScale"
+                                                         Storyboard.TargetProperty="ScaleX"
                                                          To="0.97" Duration="0:0:0.06"/>
-                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                        <DoubleAnimation Storyboard.TargetName="RootScale"
+                                                         Storyboard.TargetProperty="ScaleY"
                                                          To="0.97" Duration="0:0:0.06"/>
                                     </Storyboard>
                                 </VisualState>
