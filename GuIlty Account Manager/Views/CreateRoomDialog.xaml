@@ -1,0 +1,110 @@
+<Window x:Class="GuIltyAccountManager.Views.CreateRoomDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        TextElement.FontFamily="{materialDesign:MaterialDesignFont}"
+        Background="#0d0b24"
+        Title="Create Room"
+        Width="380" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner">
+
+    <Border Background="#0d0b24"
+            BorderBrush="#22ffffff" BorderThickness="1" CornerRadius="10">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.7" Color="Black"/>
+        </Border.Effect>
+        <StackPanel Margin="24,22,24,22">
+
+            <!-- Header -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                <Border Width="30" Height="30" CornerRadius="8"
+                        Background="#8b5cf6" Margin="0,0,10,0">
+                    <materialDesign:PackIcon Kind="ForumPlus" Width="16" Height="16"
+                                             Foreground="White"
+                                             HorizontalAlignment="Center"
+                                             VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Create a Room" FontSize="15" FontWeight="Bold"
+                               Foreground="White"/>
+                    <TextBlock Text="VIP members can create rooms" FontSize="11"
+                               Foreground="#6b6b8a"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Room name -->
+            <TextBlock Text="ROOM NAME" FontSize="10" FontWeight="Bold"
+                       Foreground="#6b6b8a" Margin="0,0,0,6"/>
+            <Border CornerRadius="8" Background="#0e0c28"
+                    BorderBrush="#22ffffff" BorderThickness="1"
+                    Margin="0,0,0,16">
+                <TextBox x:Name="RoomNameBox"
+                         Background="Transparent" BorderThickness="0"
+                         Foreground="#e0e0f0" CaretBrush="#8b5cf6"
+                         FontSize="13" Padding="12,10"
+                         MaxLength="40"
+                         Style="{StaticResource MaterialDesignTextBox}"
+                         materialDesign:HintAssist.Hint="e.g. Squad Chat"
+                         materialDesign:HintAssist.Foreground="#44ffffff"
+                         materialDesign:TextFieldAssist.UnderlineBrush="Transparent"/>
+            </Border>
+
+            <!-- Options -->
+            <TextBlock Text="OPTIONS" FontSize="10" FontWeight="Bold"
+                       Foreground="#6b6b8a" Margin="0,0,0,10"/>
+
+            <Border CornerRadius="8" Background="#0e0c28"
+                    BorderBrush="#16ffffff" BorderThickness="1"
+                    Padding="14,12" Margin="0,0,0,16">
+                <StackPanel>
+                    <CheckBox x:Name="PublicCheck"
+                              Foreground="#c8c8dc" FontSize="13"
+                              Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Make public"
+                                       FontWeight="Medium" FontSize="13"
+                                       Foreground="#e0e0f0"/>
+                            <TextBlock Text="Anyone can see and join this room"
+                                       FontSize="11" Foreground="#6b6b8a"/>
+                        </StackPanel>
+                    </CheckBox>
+                    <CheckBox x:Name="PrivateCheck"
+                              Foreground="#c8c8dc" FontSize="13">
+                        <StackPanel>
+                            <TextBlock Text="Invite only"
+                                       FontWeight="Medium" FontSize="13"
+                                       Foreground="#e0e0f0"/>
+                            <TextBlock Text="Only people you invite can join (max 10)"
+                                       FontSize="11" Foreground="#6b6b8a"/>
+                        </StackPanel>
+                    </CheckBox>
+                </StackPanel>
+            </Border>
+
+            <!-- Buttons -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button Content="Cancel"
+                        Grid.Column="0"
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        BorderBrush="#22ffffff" Foreground="#9090a8"
+                        Height="38" FontSize="12"
+                        Click="Cancel_Click"/>
+                <Button Content="Create Room"
+                        Grid.Column="2"
+                        Style="{StaticResource MaterialDesignRaisedButton}"
+                        Background="#8b5cf6" BorderBrush="#8b5cf6"
+                        Foreground="White" Height="38" FontSize="12"
+                        FontWeight="SemiBold"
+                        Click="Create_Click"/>
+            </Grid>
+
+        </StackPanel>
+    </Border>
+</Window>

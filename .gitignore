@@ -1,0 +1,25 @@
+# .NET build artifacts
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+*.nupkg
+*.snupkg
+
+# Rider/VS files
+.idea/
+*.DotSettings.user
+
+# User-specific data (NEVER commit these)
+accounts.dat
+accounts.json
+settings.json
+*.dat
+*.key
+
+# Installer build output
+Output/
+Setup*.exe

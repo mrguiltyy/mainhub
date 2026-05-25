@@ -1,0 +1,486 @@
+<Window x:Class="GuIltyAccountManager.Views.ChatWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        TextElement.FontFamily="{materialDesign:MaterialDesignFont}"
+        Background="{DynamicResource BackgroundBrush}"
+        Title="GuIlty Chat"
+        Height="660" Width="940"
+        MinHeight="520" MinWidth="720"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        ResizeMode="CanResizeWithGrip"
+        Loaded="Window_Loaded">
+
+    <Window.Resources>
+        <!-- Sidebar room item style -->
+        <Style x:Key="RoomItemStyle" TargetType="ListBoxItem"
+               BasedOn="{StaticResource MaterialDesignListBoxItem}">
+            <Setter Property="Padding"          Value="12,8"/>
+            <Setter Property="Margin"           Value="6,1"/>
+            <Setter Property="BorderThickness"  Value="0"/>
+            <Setter Property="Background"       Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#18ffffff"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#268b5cf6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Flat icon button -->
+        <Style x:Key="FlatIconBtn" TargetType="Button"
+               BasedOn="{StaticResource MaterialDesignIconButton}">
+            <Setter Property="Width"  Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="4"/>
+            <Setter Property="Foreground" Value="#99ffffff"/>
+        </Style>
+    </Window.Resources>
+
+    <Window.Triggers>
+        <EventTrigger RoutedEvent="Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                     From="0" To="1" Duration="0:0:0.20"/>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </Window.Triggers>
+
+    <Border Background="{DynamicResource BackgroundBrush}"
+            BorderBrush="#22ffffff" BorderThickness="1" CornerRadius="10">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="32" ShadowDepth="0" Opacity="0.7" Color="Black"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <!-- Sidebar -->
+                <ColumnDefinition Width="230"/>
+                <!-- Main -->
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ════════════════════════════════════════════════════
+                 SIDEBAR
+                 ════════════════════════════════════════════════════ -->
+            <Border Grid.Column="0" Background="#0d0b24"
+                    CornerRadius="10,0,0,10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <!-- Logo / title bar -->
+                        <RowDefinition Height="52"/>
+                        <!-- Action bar -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Room lists -->
+                        <RowDefinition Height="*"/>
+                        <!-- Join bar -->
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Sidebar title bar — draggable -->
+                    <Border Grid.Row="0" CornerRadius="10,0,0,0"
+                            Background="Transparent"
+                            MouseLeftButtonDown="TitleBar_MouseDown">
+                        <Grid Margin="14,0,10,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="26" Height="26" CornerRadius="8"
+                                        Background="#8b5cf6" Margin="0,0,10,0">
+                                    <TextBlock Text="G" FontSize="13" FontWeight="Black"
+                                               Foreground="White"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="GuIlty Chat" FontSize="13"
+                                               FontWeight="Bold" Foreground="White"/>
+                                    <Border x:Name="PlanBadgeWrap" CornerRadius="4"
+                                            Background="#208b5cf6" Padding="5,1"
+                                            HorizontalAlignment="Left" Margin="0,1,0,0">
+                                        <TextBlock x:Name="PlanBadge" Text="FREE"
+                                                   FontSize="9" FontWeight="Bold"
+                                                   Foreground="#a78bfa"/>
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Close -->
+                            <Button Style="{StaticResource FlatIconBtn}"
+                                    HorizontalAlignment="Right"
+                                    Click="Close_Click" ToolTip="Close">
+                                <materialDesign:PackIcon Kind="Close" Width="14" Height="14"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- Action buttons row -->
+                    <StackPanel Grid.Row="1" Orientation="Horizontal"
+                                Margin="10,0,10,8" HorizontalAlignment="Stretch">
+                        <Button x:Name="CreateRoomBtn"
+                                Content="＋  New Room"
+                                FontSize="12" FontWeight="SemiBold"
+                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                Background="#8b5cf6" BorderBrush="#8b5cf6"
+                                Foreground="White"
+                                Click="CreateRoom_Click"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Height="34" MinWidth="0"
+                                Width="{Binding ActualWidth,
+                                    RelativeSource={RelativeSource AncestorType=StackPanel}}"
+                                ToolTip="VIP required to create rooms"/>
+                    </StackPanel>
+
+                    <!-- Room lists -->
+                    <ScrollViewer Grid.Row="2"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+
+                            <!-- ── My Rooms ── -->
+                            <Grid Margin="14,8,10,2">
+                                <TextBlock Text="MY ROOMS" FontSize="10" FontWeight="Bold"
+                                           Foreground="#6b6b8a"                                           VerticalAlignment="Center"/>
+                                <Button Style="{StaticResource FlatIconBtn}"
+                                        HorizontalAlignment="Right"
+                                        Click="Refresh_Click" ToolTip="Refresh rooms"
+                                        Width="22" Height="22">
+                                    <materialDesign:PackIcon Kind="Refresh"
+                                                             Width="13" Height="13"/>
+                                </Button>
+                            </Grid>
+
+                            <ListBox x:Name="MyRoomsList"
+                                     Background="Transparent" BorderThickness="0"
+                                     SelectionChanged="RoomList_SelectionChanged"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     Padding="4,0">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem"
+                                           BasedOn="{StaticResource RoomItemStyle}"/>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="# " FontSize="13"
+                                                           Foreground="#6b6b8a"
+                                                           VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontSize="13" FontWeight="Medium"
+                                                           Foreground="#d4d4e8"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Code}"
+                                                       FontFamily="Consolas" FontSize="10"
+                                                       Foreground="#4a4a6a" Margin="16,1,0,0"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <!-- ── Public Rooms ── -->
+                            <TextBlock Text="PUBLIC" FontSize="10" FontWeight="Bold"
+                                       Foreground="#6b6b8a"                                       Margin="14,14,14,2"/>
+
+                            <ListBox x:Name="PublicRoomsList"
+                                     Background="Transparent" BorderThickness="0"
+                                     SelectionChanged="RoomList_SelectionChanged"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     Padding="4,0">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem"
+                                           BasedOn="{StaticResource RoomItemStyle}"/>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="# " FontSize="13"
+                                                           Foreground="#6b6b8a"
+                                                           VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontSize="13" FontWeight="Medium"
+                                                           Foreground="#d4d4e8"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Code}"
+                                                       FontFamily="Consolas" FontSize="10"
+                                                       Foreground="#4a4a6a" Margin="16,1,0,0"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Join by code bar -->
+                    <Border Grid.Row="3"
+                            BorderBrush="#16ffffff" BorderThickness="0,1,0,0"
+                            Padding="10,10,10,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="JoinCodeBox"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                     materialDesign:HintAssist.Hint="Join by code…"
+                                     materialDesign:HintAssist.FloatingScale="0.75"
+                                     FontFamily="Consolas" FontSize="12"
+                                     CharacterCasing="Upper" MaxLength="6"
+                                     Height="36"
+                                     KeyDown="JoinCodeBox_KeyDown"/>
+                            <Button Grid.Column="1"
+                                    Content="JOIN"
+                                    Style="{StaticResource MaterialDesignRaisedButton}"
+                                    Background="#7c3aed" BorderBrush="#7c3aed"
+                                    Foreground="White" FontSize="11" FontWeight="Bold"
+                                    Height="36" Padding="12,0"
+                                    Click="JoinRoom_Click" Margin="6,0,0,0"/>
+                        </Grid>
+                    </Border>
+
+                </Grid>
+            </Border>
+
+            <!-- ════════════════════════════════════════════════════
+                 MAIN CHAT AREA
+                 ════════════════════════════════════════════════════ -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="52"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Top bar — room name + actions (shared title drag area) -->
+                <Border Grid.Row="0" CornerRadius="0,10,0,0"
+                        BorderBrush="#16ffffff" BorderThickness="0,0,0,1"
+                        Background="{DynamicResource BackgroundBrush}"
+                        MouseLeftButtonDown="TitleBar_MouseDown">
+
+                    <Grid>
+                    <!-- Empty state header -->
+                    <TextBlock x:Name="EmptyHeaderText"
+                               Text="GuIlty Chat"
+                               FontSize="14" FontWeight="SemiBold"
+                               Foreground="#44ffffff"
+                               VerticalAlignment="Center"
+                               Margin="18,0,0,0"/>
+
+                    <!-- Room header (visible when a room is open) -->
+                    <Border x:Name="RoomHeader" Visibility="Collapsed"
+                            Background="Transparent">
+                        <Grid Margin="18,0,12,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="# " FontSize="15"
+                                               Foreground="#6b6b8a"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="RoomNameText"
+                                               FontSize="15" FontWeight="Bold"
+                                               Foreground="White"
+                                               VerticalAlignment="Center"/>
+                                    <materialDesign:PackIcon x:Name="PrivateBadge"
+                                        Kind="Lock" Width="13" Height="13"
+                                        VerticalAlignment="Center"
+                                        Foreground="#6b6b8a"
+                                        Margin="8,0,0,0" Visibility="Collapsed"/>
+                                </StackPanel>
+                                <TextBlock x:Name="RoomMembersText"
+                                           FontSize="11" Foreground="#6b6b8a"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                        VerticalAlignment="Center">
+                                <Button x:Name="InviteBtn"
+                                        Visibility="Collapsed"
+                                        Click="Invite_Click"
+                                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                                        BorderBrush="#338b5cf6" Foreground="#a78bfa"
+                                        FontSize="11" FontWeight="Bold"
+                                        Height="30" Padding="12,0" Margin="0,0,6,0"
+                                        Content="INVITE"/>
+                                <Button x:Name="DeleteRoomBtn"
+                                        Visibility="Collapsed"
+                                        Click="DeleteRoom_Click"
+                                        Style="{StaticResource FlatIconBtn}"
+                                        ToolTip="Delete room"
+                                        Foreground="#ef4444">
+                                    <materialDesign:PackIcon Kind="TrashCanOutline"
+                                                             Width="16" Height="16"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Messages area -->
+                <Grid Grid.Row="1">
+
+                    <!-- Empty / welcome state -->
+                    <StackPanel x:Name="EmptyState"
+                                VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <materialDesign:PackIcon Kind="Forum" Width="52" Height="52"
+                                                 Foreground="#33ffffff"
+                                                 HorizontalAlignment="Center"/>
+                        <TextBlock Text="No room selected"
+                                   FontSize="16" FontWeight="SemiBold"
+                                   Foreground="#55ffffff"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,14,0,6"/>
+                        <TextBlock Text="Pick a room from the sidebar or join one with a code."
+                                   FontSize="12" Foreground="#33ffffff"
+                                   HorizontalAlignment="Center" TextAlignment="Center"
+                                   MaxWidth="280"/>
+                    </StackPanel>
+
+                    <!-- Messages scroll -->
+                    <ScrollViewer x:Name="MessagesScroll"
+                                  VerticalScrollBarVisibility="Auto"
+                                  Visibility="Collapsed"
+                                  CanContentScroll="False">
+                        <ItemsControl x:Name="MessagesList" Margin="0,12,0,8">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="18,2,18,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="40"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Avatar circle -->
+                                        <Border Width="34" Height="34"
+                                                CornerRadius="17"
+                                                Background="#338b5cf6"
+                                                VerticalAlignment="Top"
+                                                Margin="0,2,0,0">
+                                            <TextBlock Text="{Binding Username[0]}"
+                                                       FontSize="14" FontWeight="Bold"
+                                                       Foreground="#c4b5fd"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"/>
+                                        </Border>
+
+                                        <!-- Message content -->
+                                        <StackPanel Grid.Column="1" Margin="0,1,0,0">
+                                            <StackPanel Orientation="Horizontal"
+                                                        Margin="0,0,0,2">
+                                                <TextBlock Text="{Binding Username}"
+                                                           FontSize="13" FontWeight="SemiBold"
+                                                           Foreground="#a78bfa"/>
+                                                <TextBlock Text="{Binding CreatedAt,
+                                                    StringFormat=' {0:h:mm tt}'}"
+                                                           FontSize="11"
+                                                           Foreground="#3d3d5c"
+                                                           VerticalAlignment="Bottom"
+                                                           Margin="6,0,0,1"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Content}"
+                                                       FontSize="13" Foreground="#c8c8dc"
+                                                       TextWrapping="Wrap"
+                                                       LineHeight="20"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- Input bar -->
+                <Border x:Name="InputBar" Grid.Row="2"
+                        Visibility="Collapsed"
+                        BorderBrush="#16ffffff" BorderThickness="0,1,0,0"
+                        Background="{DynamicResource BackgroundBrush}"
+                        CornerRadius="0,0,10,0"
+                        Padding="16,12,16,14">
+                    <StackPanel>
+                        <!-- Error message -->
+                        <TextBlock x:Name="SendStatus"
+                                   Visibility="Collapsed"
+                                   FontSize="11"
+                                   Foreground="#f87171"
+                                   Margin="0,0,0,6"/>
+
+                        <!-- Input row -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border CornerRadius="8"
+                                    Background="#0e0c28"
+                                    BorderBrush="#22ffffff" BorderThickness="1">
+                                <Grid>
+                                    <TextBox x:Name="MessageInput"
+                                             Background="Transparent"
+                                             BorderThickness="0"
+                                             Foreground="#e0e0f0"
+                                             CaretBrush="#8b5cf6"
+                                             FontSize="13"
+                                             Padding="12,10"
+                                             MaxLength="500"
+                                             AcceptsReturn="False"
+                                             VerticalContentAlignment="Center"
+                                             Style="{StaticResource MaterialDesignTextBox}"
+                                             materialDesign:HintAssist.Hint="Message…"
+                                             materialDesign:HintAssist.Foreground="#44ffffff"
+                                             materialDesign:TextFieldAssist.UnderlineBrush="Transparent"
+                                             KeyDown="MessageInput_KeyDown"
+                                             TextChanged="MessageInput_TextChanged"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Send button -->
+                            <Button Grid.Column="1"
+                                    Click="Send_Click"
+                                    Style="{StaticResource MaterialDesignIconButton}"
+                                    Width="42" Height="42"
+                                    Margin="8,0,0,0"
+                                    Background="#8b5cf6"
+                                    Foreground="White"
+                                    ToolTip="Send (Enter)">
+                                <materialDesign:PackIcon Kind="Send"
+                                                         Width="18" Height="18"/>
+                            </Button>
+                        </Grid>
+
+                        <!-- Char count -->
+                        <TextBlock x:Name="CharCount" Text="0/500"
+                                   FontSize="10" Foreground="#2e2e4a"
+                                   HorizontalAlignment="Right"
+                                   Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

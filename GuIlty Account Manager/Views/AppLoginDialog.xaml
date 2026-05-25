@@ -1,0 +1,147 @@
+<Window x:Class="GuIltyAccountManager.Views.AppLoginDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        TextElement.FontFamily="{materialDesign:MaterialDesignFont}"
+        Background="Transparent"
+        Title="GuIlty Account Manager"
+        Width="420" Height="Auto" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True"
+        ResizeMode="NoResize" WindowStartupLocation="CenterScreen">
+
+    <Window.Triggers>
+        <EventTrigger RoutedEvent="Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                     From="0" To="1" Duration="0:0:0.2"/>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </Window.Triggers>
+
+    <Border Background="{DynamicResource BackgroundBrush}"
+            BorderBrush="{DynamicResource MaterialDesignDivider}"
+            BorderThickness="1" CornerRadius="12">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="36" ShadowDepth="0" Opacity="0.7" Color="Black"/>
+        </Border.Effect>
+        <StackPanel>
+
+            <!-- Draggable header -->
+            <Border CornerRadius="12,12,0,0" Padding="20,16"
+                    MouseLeftButtonDown="Header_MouseDown">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#8b5cf6" Offset="0"/>
+                        <GradientStop Color="#6d28d9" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right"
+                            Style="{StaticResource MaterialDesignIconButton}"
+                            Foreground="White" Width="32" Height="32"
+                            Click="Guest_Click" ToolTip="Continue as Guest">
+                        <materialDesign:PackIcon Kind="Close" Width="14" Height="14"/>
+                    </Button>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="ShieldAccount" Width="24" Height="24"
+                                                 Foreground="White" VerticalAlignment="Center"
+                                                 Margin="0,0,10,0"/>
+                        <StackPanel>
+                            <TextBlock Text="GuIlty Account Manager"
+                                       Foreground="White" FontSize="14" FontWeight="Bold"/>
+                            <TextBlock Text="Sign in to sync your Pro license"
+                                       Foreground="#c4b5fd" FontSize="10"/>
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Tab buttons -->
+            <Border Background="{DynamicResource SurfaceBrush}" Padding="20,12,20,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <RadioButton x:Name="LoginTab" Content="LOGIN"
+                                 Style="{StaticResource MaterialDesignTabRadioButton}"
+                                 IsChecked="True"
+                                 Checked="Tab_Checked" FontSize="12" FontWeight="SemiBold"
+                                 Margin="0,0,8,0"/>
+                    <RadioButton x:Name="RegisterTab" Content="REGISTER"
+                                 Style="{StaticResource MaterialDesignTabRadioButton}"
+                                 Checked="Tab_Checked" FontSize="12" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Form area -->
+            <Border Padding="24,20,24,24" Background="{DynamicResource SurfaceBrush}">
+                <StackPanel>
+
+                    <!-- Display name (register only) -->
+                    <TextBox x:Name="DisplayNameBox"
+                             materialDesign:HintAssist.Hint="Display Name"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             Margin="0,0,0,12"
+                             Visibility="Collapsed"
+                             KeyDown="Input_KeyDown"/>
+
+                    <!-- Email -->
+                    <TextBox x:Name="EmailBox"
+                             materialDesign:HintAssist.Hint="Email address"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             Margin="0,0,0,12"
+                             KeyDown="Input_KeyDown"/>
+
+                    <!-- Password -->
+                    <PasswordBox x:Name="PasswordBox"
+                                 materialDesign:HintAssist.Hint="Password"
+                                 Style="{StaticResource MaterialDesignOutlinedPasswordBox}"
+                                 Margin="0,0,0,6"
+                                 KeyDown="Password_KeyDown"/>
+
+                    <!-- Status text -->
+                    <TextBlock x:Name="StatusText"
+                               Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                               TextWrapping="Wrap" Margin="0,4,0,12" MinHeight="16"
+                               Visibility="Collapsed"/>
+
+                    <!-- Action button -->
+                    <Button x:Name="ActionBtn"
+                            Content="SIGN IN"
+                            Style="{StaticResource MaterialDesignRaisedButton}"
+                            Height="42" FontSize="13" FontWeight="Bold"
+                            Click="Action_Click"/>
+
+                    <!-- Guest / divider -->
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <Separator Grid.Column="0" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="or" Margin="12,0"
+                                   Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                   Opacity="0.5"/>
+                        <Separator Grid.Column="2" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <Button Content="CONTINUE AS GUEST"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Height="38" Margin="0,12,0,0"
+                            Click="Guest_Click"/>
+
+                    <TextBlock Margin="0,14,0,0" TextAlignment="Center"
+                               Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                               Opacity="0.5">
+                        <Hyperlink NavigateUri="https://guiltyhub.lol" RequestNavigate="Link_Navigate">
+                            guiltyhub.lol
+                        </Hyperlink>
+                        · Powered by GuIltyHub
+                    </TextBlock>
+
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Border>
+</Window>

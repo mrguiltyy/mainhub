@@ -1,0 +1,55 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ── Palette ──────────────────────────────────────────────── -->
+    <Color x:Key="BackgroundColor">#080716</Color>
+    <Color x:Key="SurfaceColor">#0d0b24</Color>
+    <Color x:Key="CardColor">#0f0d2a</Color>
+    <Color x:Key="CardRaisedColor">#141230</Color>
+    <Color x:Key="AccentColor">#8B5CF6</Color>
+    <Color x:Key="AccentHoverColor">#7C3AED</Color>
+    <Color x:Key="AccentPressedColor">#6D28D9</Color>
+    <Color x:Key="AccentSubtleColor">#1a1040</Color>
+    <Color x:Key="TextPrimaryColor">#F1F0F5</Color>
+    <Color x:Key="TextSecondaryColor">#9090a8</Color>
+    <Color x:Key="TextMutedColor">#484860</Color>
+    <Color x:Key="BorderColor">#1a1836</Color>
+    <Color x:Key="BorderHighColor">#3b2d6e</Color>
+    <Color x:Key="DangerColor">#F87171</Color>
+    <Color x:Key="SuccessColor">#34D399</Color>
+    <Color x:Key="WarningColor">#FBBF24</Color>
+    <Color x:Key="InfoColor">#60A5FA</Color>
+    <Color x:Key="SidebarColor">#0a0919</Color>
+
+    <!-- ── Brushes ───────────────────────────────────────────────── -->
+    <SolidColorBrush x:Key="BackgroundBrush"     Color="{StaticResource BackgroundColor}"/>
+    <SolidColorBrush x:Key="SurfaceBrush"        Color="{StaticResource SurfaceColor}"/>
+    <SolidColorBrush x:Key="CardBrush"           Color="{StaticResource CardColor}"/>
+    <SolidColorBrush x:Key="CardRaisedBrush"     Color="{StaticResource CardRaisedColor}"/>
+    <SolidColorBrush x:Key="AccentBrush"         Color="{StaticResource AccentColor}"/>
+    <SolidColorBrush x:Key="AccentHoverBrush"    Color="{StaticResource AccentHoverColor}"/>
+    <SolidColorBrush x:Key="AccentPressedBrush"  Color="{StaticResource AccentPressedColor}"/>
+    <SolidColorBrush x:Key="AccentSubtleBrush"   Color="{StaticResource AccentSubtleColor}"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush"    Color="{StaticResource TextPrimaryColor}"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush"  Color="{StaticResource TextSecondaryColor}"/>
+    <SolidColorBrush x:Key="TextMutedBrush"      Color="{StaticResource TextMutedColor}"/>
+    <SolidColorBrush x:Key="BorderBrush"         Color="{StaticResource BorderColor}"/>
+    <SolidColorBrush x:Key="BorderHighBrush"     Color="{StaticResource BorderHighColor}"/>
+    <SolidColorBrush x:Key="DangerBrush"         Color="{StaticResource DangerColor}"/>
+    <SolidColorBrush x:Key="SuccessBrush"        Color="{StaticResource SuccessColor}"/>
+    <SolidColorBrush x:Key="WarningBrush"        Color="{StaticResource WarningColor}"/>
+    <SolidColorBrush x:Key="InfoBrush"           Color="{StaticResource InfoColor}"/>
+    <SolidColorBrush x:Key="SidebarBrush"        Color="{StaticResource SidebarColor}"/>
+
+    <!-- ── MaterialDesign overrides ─────────────────────────────── -->
+    <SolidColorBrush x:Key="MaterialDesignBackground"      Color="{StaticResource BackgroundColor}"/>
+    <SolidColorBrush x:Key="MaterialDesignPaper"           Color="{StaticResource CardColor}"/>
+    <SolidColorBrush x:Key="MaterialDesignCardBackground"  Color="{StaticResource CardColor}"/>
+    <SolidColorBrush x:Key="MaterialDesignDivider"         Color="{StaticResource BorderColor}"/>
+    <SolidColorBrush x:Key="MaterialDesignBody"            Color="{StaticResource TextPrimaryColor}"/>
+    <SolidColorBrush x:Key="MaterialDesignBodyLight"       Color="{StaticResource TextSecondaryColor}"/>
+    <SolidColorBrush x:Key="MaterialDesignColumnHeader"    Color="{StaticResource TextSecondaryColor}"/>
+    <SolidColorBrush x:Key="MaterialDesignCheckBoxOff"     Color="{StaticResource TextMutedColor}"/>
+    <SolidColorBrush x:Key="MaterialDesignTextBoxBorder"   Color="{StaticResource BorderColor}"/>
+
+</ResourceDictionary>

@@ -1,0 +1,1772 @@
+<Window x:Class="GuIltyAccountManager.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        TextElement.FontFamily="{materialDesign:MaterialDesignFont}"
+        Background="{DynamicResource BackgroundBrush}"
+        Title="GuIlty Account Manager"
+        Height="720" Width="1060"
+        MinHeight="600" MinWidth="860"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        ResizeMode="CanResizeWithGrip">
+
+    <Window.RenderTransformOrigin>0.5,0.5</Window.RenderTransformOrigin>
+    <Window.RenderTransform>
+        <ScaleTransform x:Name="WindowScale" ScaleX="0.96" ScaleY="0.96"/>
+    </Window.RenderTransform>
+
+    <!-- Loaded: fade + scale in. Close animation triggered from code-behind -->
+    <Window.Triggers>
+        <EventTrigger RoutedEvent="Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                     From="0" To="1" Duration="0:0:0.22">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="WindowScale"
+                                     Storyboard.TargetProperty="ScaleX"
+                                     From="0.96" To="1" Duration="0:0:0.22">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="WindowScale"
+                                     Storyboard.TargetProperty="ScaleY"
+                                     From="0.96" To="1" Duration="0:0:0.22">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </Window.Triggers>
+
+    <Window.Resources>
+
+        <!-- ── Animations ──────────────────────────────────────────────── -->
+        <Storyboard x:Key="PulseGlow" RepeatBehavior="Forever" AutoReverse="True">
+            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                             From="0.5" To="1.0" Duration="0:0:1.4">
+                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+
+        <!-- Flat icon button (dismiss bar, etc.) -->
+        <Style x:Key="FlatIconBtn" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="Transparent" CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#20ffffff"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#30ffffff"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Sidebar nav icon button — with active glow state -->
+        <Style x:Key="NavBtnStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width" Value="64"/>
+            <Setter Property="Height" Value="64"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="Transparent" CornerRadius="12" Margin="8,3">
+                            <Border x:Name="Inner" Background="Transparent" CornerRadius="10">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#18ffffff"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#28ffffff"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Layered card panel style -->
+        <Style x:Key="LayeredCard" TargetType="Border">
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#14122e" Offset="0"/>
+                        <GradientStop Color="#0e0c22" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="BorderBrush" Value="#22204a"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.3" Color="Black"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Action chip button -->
+        <Style x:Key="ActionChip" TargetType="Button" BasedOn="{StaticResource MaterialDesignOutlinedButton}">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Margin" Value="0,0,5,5"/>
+            <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="6"/>
+        </Style>
+
+        <!-- Sidebar active indicator bar with purple glow -->
+        <Style x:Key="NavActiveInd" TargetType="Border">
+            <Setter Property="Width" Value="3"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Background" Value="#8b5cf6"/>
+            <Setter Property="CornerRadius" Value="0,3,3,0"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="10" ShadowDepth="0" Opacity="0.95" Color="#8b5cf6"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <Border BorderBrush="#2a2060"
+            BorderThickness="1"
+            CornerRadius="12">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#080616" Offset="0"/>
+                <GradientStop Color="#0c0820" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="48" ShadowDepth="0" Opacity="0.85" Color="Black"/>
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="48"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="32"/>
+            </Grid.RowDefinitions>
+
+            <!-- ── Title Bar ────────────────────────────────────────── -->
+            <Border Grid.Row="0" CornerRadius="10,10,0,0"
+                    BorderBrush="#1e1a42" BorderThickness="0,0,0,1"
+                    MouseLeftButtonDown="TitleBar_MouseDown">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#0e0b28" Offset="0"/>
+                        <GradientStop Color="#141040" Offset="0.5"/>
+                        <GradientStop Color="#0e0b28" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid Margin="0,0,8,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Logo badge (aligns with sidebar) -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                HorizontalAlignment="Center">
+                        <Border Width="28" Height="28" CornerRadius="8" Background="#8b5cf6">
+                            <TextBlock Text="G" FontSize="15" FontWeight="Black" Foreground="White"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- App title -->
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Run Text="GuIlty" FontSize="13" FontWeight="Bold" Foreground="White"/>
+                        <Run Text=" Account Manager" FontSize="13" FontWeight="Light" Foreground="#9090a8"/>
+                    </TextBlock>
+
+                    <!-- Window controls -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource MaterialDesignIconButton}"
+                                Foreground="#686880" Click="Minimize_Click"
+                                Width="32" Height="32" ToolTip="Minimize">
+                            <materialDesign:PackIcon Kind="WindowMinimize" Width="14" Height="14"/>
+                        </Button>
+                        <Button Style="{StaticResource MaterialDesignIconButton}"
+                                Foreground="#686880" Click="Close_Click"
+                                Width="32" Height="32" ToolTip="Close">
+                            <materialDesign:PackIcon Kind="Close" Width="14" Height="14"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ── Main area: sidebar + content ────────────────────── -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="64"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- ── Sidebar ──────────────────────────────────────── -->
+                <Border Grid.Column="0" Background="#0a0919"
+                        BorderBrush="#1a1836" BorderThickness="0,0,1,0">
+                    <Grid>
+                        <!-- Top nav items -->
+                        <StackPanel VerticalAlignment="Top" Margin="0,4,0,0">
+
+                            <!-- Accounts -->
+                            <Grid Height="64">
+                                <Border x:Name="NavIndAccounts" Style="{StaticResource NavActiveInd}" Visibility="Visible"/>
+                                <Button x:Name="NavAccounts" Style="{StaticResource NavBtnStyle}"
+                                        Click="Nav_Click" Tag="Accounts" ToolTip="Accounts"
+                                        Foreground="#c4b5fd">
+                                    <materialDesign:PackIcon Kind="Shield" Width="22" Height="22"
+                                        Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                </Button>
+                            </Grid>
+
+                            <!-- Servers -->
+                            <Grid Height="64">
+                                <Border x:Name="NavIndServers" Style="{StaticResource NavActiveInd}" Visibility="Collapsed"/>
+                                <Button x:Name="NavServers" Style="{StaticResource NavBtnStyle}"
+                                        Click="Nav_Click" Tag="Servers" ToolTip="Servers"
+                                        Foreground="#686880">
+                                    <materialDesign:PackIcon Kind="Server" Width="22" Height="22"
+                                        Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                </Button>
+                            </Grid>
+
+                            <!-- Instances -->
+                            <Grid Height="64">
+                                <Border x:Name="NavIndInstances" Style="{StaticResource NavActiveInd}" Visibility="Collapsed"/>
+                                <Button x:Name="NavInstances" Style="{StaticResource NavBtnStyle}"
+                                        Click="Nav_Click" Tag="Instances" ToolTip="Instances"
+                                        Foreground="#686880">
+                                    <materialDesign:PackIcon Kind="MonitorMultiple" Width="22" Height="22"
+                                        Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                </Button>
+                            </Grid>
+
+                            <!-- Macros -->
+                            <Grid Height="64">
+                                <Border x:Name="NavIndMacros" Style="{StaticResource NavActiveInd}" Visibility="Collapsed"/>
+                                <Button x:Name="NavMacros" Style="{StaticResource NavBtnStyle}"
+                                        Click="Nav_Click" Tag="Macros" ToolTip="Macros"
+                                        Foreground="#686880">
+                                    <materialDesign:PackIcon Kind="ScriptText" Width="22" Height="22"
+                                        Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                </Button>
+                            </Grid>
+
+                            <!-- Settings -->
+                            <Grid Height="64">
+                                <Border x:Name="NavIndSettings" Style="{StaticResource NavActiveInd}" Visibility="Collapsed"/>
+                                <Button x:Name="NavSettings" Style="{StaticResource NavBtnStyle}"
+                                        Click="Nav_Click" Tag="Settings" ToolTip="Settings"
+                                        Foreground="#686880">
+                                    <materialDesign:PackIcon Kind="CogOutline" Width="22" Height="22"
+                                        Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                </Button>
+                            </Grid>
+
+                        </StackPanel>
+
+                        <!-- Chat button at bottom -->
+                        <StackPanel VerticalAlignment="Bottom" Margin="0,0,0,8">
+                            <Border Height="1" Background="#1a1836" Margin="14,0" Opacity="0.6"/>
+                            <Button Style="{StaticResource NavBtnStyle}"
+                                    Click="ChatBtn_Click" ToolTip="Chat — GuIlty Community"
+                                    Foreground="#686880" Margin="0,4,0,0">
+                                <materialDesign:PackIcon Kind="ChatProcessingOutline" Width="22" Height="22"
+                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- ── Content area ──────────────────────────────────── -->
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Announcement bar (hidden by default) -->
+                    <Border x:Name="AnnouncementBar" Grid.Row="0"
+                            Visibility="Collapsed"
+                            Background="#141230"
+                            BorderBrush="#2a2850" BorderThickness="0,0,0,1"
+                            Padding="14,7">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <materialDesign:PackIcon x:Name="AnnounceIcon"
+                                                     Kind="InformationOutline"
+                                                     Width="15" Height="15"
+                                                     VerticalAlignment="Center"
+                                                     Foreground="#60a5fa"
+                                                     Margin="0,0,10,0"/>
+                            <TextBlock x:Name="AnnounceText" Grid.Column="1"
+                                       Text="" FontSize="12.5" Foreground="White"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <Button Grid.Column="2" Style="{StaticResource FlatIconBtn}"
+                                    Click="DismissAnnouncement_Click"
+                                    Margin="10,0,0,0" ToolTip="Dismiss">
+                                <materialDesign:PackIcon Kind="Close" Width="13" Height="13" Foreground="#686880"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- ── Pages ─────────────────────────────────────── -->
+                    <Grid Grid.Row="1" Margin="16">
+
+                        <!-- ══════════════════ ACCOUNTS PAGE ══════════════════ -->
+                        <Grid x:Name="PageAccounts" Visibility="Visible">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="270"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Left: list -->
+                            <Grid Grid.Column="0" Margin="0,0,12,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="SearchBox"
+                                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                             materialDesign:HintAssist.Hint="Search accounts..."
+                                             materialDesign:TextFieldAssist.HasClearButton="True"
+                                             TextChanged="SearchBox_TextChanged"
+                                             VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,0,0">
+                                        <Button Style="{StaticResource MaterialDesignIconButton}"
+                                                Click="AddAccount_Click" ToolTip="Add account via cookie">
+                                            <materialDesign:PackIcon Kind="AccountPlus" Width="20" Height="20"/>
+                                        </Button>
+                                        <Button Style="{StaticResource MaterialDesignIconButton}"
+                                                Click="LoginAccount_Click" ToolTip="Login with username &amp; password">
+                                            <materialDesign:PackIcon Kind="AccountKey" Width="20" Height="20"/>
+                                        </Button>
+                                        <Button Style="{StaticResource MaterialDesignIconButton}"
+                                                Click="ImportFromChrome_Click" ToolTip="Add account — auto-import from Chrome">
+                                            <materialDesign:PackIcon Kind="GoogleChrome" Width="20" Height="20"/>
+                                        </Button>
+                                        <materialDesign:PopupBox PlacementMode="BottomAndAlignRightEdges"
+                                                                 ToolTip="Bulk operations">
+                                            <StackPanel MinWidth="200">
+                                                <Button Click="BulkAdd_Click">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <materialDesign:PackIcon Kind="AccountMultiplePlus"
+                                                                                 Width="16" Height="16"
+                                                                                 VerticalAlignment="Center"
+                                                                                 Margin="0,0,8,0"/>
+                                                        <TextBlock Text="Bulk Add (cookies)"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button Click="BulkLogin_Click">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <materialDesign:PackIcon Kind="AccountMultipleCheck"
+                                                                                 Width="16" Height="16"
+                                                                                 VerticalAlignment="Center"
+                                                                                 Margin="0,0,8,0"/>
+                                                        <TextBlock Text="Bulk Login (user:pass)"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Separator/>
+                                                <Button Click="VerifyAccounts_Click">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <materialDesign:PackIcon Kind="AccountSearch"
+                                                                                 Width="16" Height="16"
+                                                                                 VerticalAlignment="Center"
+                                                                                 Margin="0,0,8,0"/>
+                                                        <TextBlock Text="Verify &amp; Clean Accounts"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Separator/>
+                                                <Button Click="FollowAll_Click">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <materialDesign:PackIcon Kind="AccountArrowRight"
+                                                                                 Width="16" Height="16"
+                                                                                 VerticalAlignment="Center"
+                                                                                 Margin="0,0,8,0"/>
+                                                        <TextBlock Text="Follow All to User"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Separator/>
+                                                <Button Click="ScanCookies_Click">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <materialDesign:PackIcon Kind="DatabaseSearch"
+                                                                                 Width="16" Height="16"
+                                                                                 VerticalAlignment="Center"
+                                                                                 Margin="0,0,8,0"/>
+                                                        <TextBlock Text="Scan PC for Accounts"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Separator/>
+                                                <Button Click="BulkRemove_Click">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <materialDesign:PackIcon Kind="AccountMultipleRemove"
+                                                                                 Width="16" Height="16"
+                                                                                 VerticalAlignment="Center"
+                                                                                 Margin="0,0,8,0"
+                                                                                 Foreground="{DynamicResource MaterialDesignValidationErrorBrush}"/>
+                                                        <TextBlock Text="Bulk Remove"
+                                                                   Foreground="{DynamicResource MaterialDesignValidationErrorBrush}"/>
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+                                        </materialDesign:PopupBox>
+                                    </StackPanel>
+                                </Grid>
+
+                                <materialDesign:Card Grid.Row="1" Padding="4"
+                                                     Background="{DynamicResource SurfaceBrush}">
+                                    <ListBox x:Name="AccountListBox"
+                                             Background="Transparent" BorderThickness="0"
+                                             SelectionChanged="AccountListBox_SelectionChanged"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Launch" Click="LaunchAccount_Click"
+                                                          Icon="{materialDesign:PackIcon Kind=Play}"/>
+                                                <MenuItem Header="Follow User" Click="ContextFollowUser_Click"
+                                                          Icon="{materialDesign:PackIcon Kind=AccountArrowRight}"/>
+                                                <Separator/>
+                                                <MenuItem Header="Copy Cookie" Click="CopyCookie_Click"
+                                                          Icon="{materialDesign:PackIcon Kind=ContentCopy}"/>
+                                                <MenuItem Header="Copy Auth Ticket" Click="CopyAuthTicket_Click"
+                                                          Icon="{materialDesign:PackIcon Kind=Key}"/>
+                                                <Separator/>
+                                                <MenuItem Header="View Details" Click="ViewDetails_Click"
+                                                          Icon="{materialDesign:PackIcon Kind=InformationOutline}"/>
+                                                <MenuItem Header="Refresh Info" Click="RefreshAccount_Click"
+                                                          Icon="{materialDesign:PackIcon Kind=Refresh}"/>
+                                                <Separator/>
+                                                <MenuItem Header="Remove Account" Click="RemoveAccount_Click"
+                                                          Icon="{materialDesign:PackIcon Kind=Delete}"
+                                                          Foreground="{DynamicResource MaterialDesignValidationErrorBrush}"/>
+                                            </ContextMenu>
+                                        </ListBox.ContextMenu>
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="ListBoxItem"
+                                                   BasedOn="{StaticResource MaterialDesignListBoxItem}">
+                                                <Setter Property="Padding" Value="8,6"/>
+                                                <Setter Property="Margin" Value="0,1"/>
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <!-- Avatar with presence dot overlay -->
+                                                    <Grid Width="40" Height="40" Margin="0,0,10,0">
+                                                        <Ellipse Width="36" Height="36">
+                                                            <Ellipse.Fill>
+                                                                <ImageBrush ImageSource="{Binding AvatarUrl}"
+                                                                            Stretch="UniformToFill"/>
+                                                            </Ellipse.Fill>
+                                                        </Ellipse>
+                                                        <!-- Presence status dot -->
+                                                        <Border Width="12" Height="12" CornerRadius="6"
+                                                                HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                                BorderThickness="2"
+                                                                Background="{Binding PresenceBrush}">
+                                                            <Border.BorderBrush>
+                                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                                    <GradientStop Color="#0c0820" Offset="0"/>
+                                                                    <GradientStop Color="#080616" Offset="1"/>
+                                                                </LinearGradientBrush>
+                                                            </Border.BorderBrush>
+                                                        </Border>
+                                                    </Grid>
+                                                    <StackPanel VerticalAlignment="Center" MaxWidth="175">
+                                                        <TextBlock Text="{Binding DisplayName}"
+                                                                   Style="{StaticResource MaterialDesignSubtitle2TextBlock}"
+                                                                   TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding ListSubtitle}"
+                                                                   Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                                   Opacity="0.6" TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </materialDesign:Card>
+                            </Grid>
+
+                            <!-- Right: detail -->
+                            <Grid Grid.Column="1">
+                                <StackPanel x:Name="EmptyState"
+                                            VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <materialDesign:PackIcon Kind="AccountSearch" Width="64" Height="64"
+                                                             Opacity="0.3" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="No account selected"
+                                               Style="{StaticResource MaterialDesignHeadline6TextBlock}"
+                                               HorizontalAlignment="Center" Opacity="0.5" Margin="0,12,0,4"/>
+                                    <TextBlock Text="Select one from the list or click + to add"
+                                               Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                               HorizontalAlignment="Center" Opacity="0.4"/>
+                                </StackPanel>
+
+                                <Grid x:Name="AccountDetail" Visibility="Collapsed">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Header -->
+                                    <materialDesign:Card Grid.Row="0" Margin="0,0,0,10"
+                                                         Background="{DynamicResource SurfaceBrush}">
+                                        <Grid Margin="14">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border CornerRadius="28" Width="56" Height="56"
+                                                    Margin="0,0,14,0" ClipToBounds="True">
+                                                <Image x:Name="DetailAvatarImg" Stretch="UniformToFill"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock x:Name="DetailUsername"
+                                                           Style="{StaticResource MaterialDesignHeadline6TextBlock}"/>
+                                                <TextBlock x:Name="DetailAlias"
+                                                           Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                           Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+                                                <TextBlock x:Name="DetailRobux"
+                                                           Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                           Opacity="0.6"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal"
+                                                        VerticalAlignment="Center">
+                                                <Button Content="LAUNCH" Click="LaunchAccount_Click"
+                                                        Style="{StaticResource MaterialDesignRaisedButton}"
+                                                        Margin="0,0,6,0"/>
+                                                <Button x:Name="RefreshCookieBtn"
+                                                        Content="REFRESH COOKIE"
+                                                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                        Click="RefreshCookie_Click"
+                                                        Margin="0,0,6,0"
+                                                        ToolTip="Cookie expired? Re-import from Chrome or paste manually"/>
+                                                <Button Content="REMOVE" Click="RemoveAccount_Click"
+                                                        Style="{StaticResource MaterialDesignRaisedButton}"
+                                                        Background="{DynamicResource MaterialDesignValidationErrorBrush}"
+                                                        BorderBrush="{DynamicResource MaterialDesignValidationErrorBrush}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </materialDesign:Card>
+
+                                    <!-- Edit panels -->
+                                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                        <StackPanel>
+                                            <materialDesign:Card Margin="0,0,0,10"
+                                                                 Background="{DynamicResource SurfaceBrush}">
+                                                <StackPanel Margin="14">
+                                                    <TextBlock Text="ACCOUNT INFO"
+                                                               Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                               Opacity="0.6" Margin="0,0,0,10"/>
+                                                    <TextBox x:Name="AliasBox"
+                                                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                             materialDesign:HintAssist.Hint="Alias"
+                                                             Margin="0,0,0,10" TextChanged="FieldChanged"/>
+                                                    <TextBox x:Name="DescriptionBox"
+                                                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                             materialDesign:HintAssist.Hint="Description"
+                                                             Height="64" TextWrapping="Wrap" AcceptsReturn="True"
+                                                             Margin="0,0,0,10" TextChanged="FieldChanged"/>
+                                                    <TextBox x:Name="GroupBox"
+                                                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                             materialDesign:HintAssist.Hint="Group"
+                                                             TextChanged="FieldChanged"/>
+                                                </StackPanel>
+                                            </materialDesign:Card>
+
+                                            <materialDesign:Card Margin="0,0,0,10"
+                                                                 Background="{DynamicResource SurfaceBrush}">
+                                                <StackPanel Margin="14">
+                                                    <TextBlock Text="LAUNCH SETTINGS"
+                                                               Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                               Opacity="0.6" Margin="0,0,0,10"/>
+                                                    <TextBox x:Name="PlaceIdBox"
+                                                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                             materialDesign:HintAssist.Hint="Place ID"
+                                                             Margin="0,0,0,10" TextChanged="FieldChanged"/>
+                                                    <TextBox x:Name="ServerIdBox"
+                                                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                             materialDesign:HintAssist.Hint="Server / Job ID (optional)"
+                                                             Margin="0,0,0,10" TextChanged="FieldChanged"/>
+                                                    <TextBox x:Name="VipCodeBox"
+                                                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                             materialDesign:HintAssist.Hint="VIP / Private server code (optional)"
+                                                             TextChanged="FieldChanged"/>
+                                                </StackPanel>
+                                            </materialDesign:Card>
+
+                                            <materialDesign:Card Margin="0,0,0,10"
+                                                                 Background="{DynamicResource SurfaceBrush}">
+                                                <StackPanel Margin="14">
+                                                    <TextBlock Text="FOLLOW USER"
+                                                               Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                               Opacity="0.6" Margin="0,0,0,10"/>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBox x:Name="FollowUsernameBox"
+                                                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                                 materialDesign:HintAssist.Hint="Roblox username to follow"
+                                                                 Margin="0,0,8,0"/>
+                                                        <Button Grid.Column="1"
+                                                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                                                Content="FOLLOW" Click="FollowUser_Click"/>
+                                                    </Grid>
+                                                </StackPanel>
+                                            </materialDesign:Card>
+
+                                            <!-- ── Quick Actions ──────────────────────────── -->
+                                            <materialDesign:Card Margin="0,0,0,10" Background="{DynamicResource SurfaceBrush}">
+                                                <StackPanel Margin="14">
+                                                    <TextBlock Text="QUICK ACTIONS"
+                                                               Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                               Opacity="0.6" Margin="0,0,0,10"/>
+                                                    <WrapPanel>
+                                                        <Button Content="COPY COOKIE"
+                                                                Style="{StaticResource ActionChip}"
+                                                                Click="CopyCookie_Click"/>
+                                                        <Button Content="COPY AUTH TICKET"
+                                                                Style="{StaticResource ActionChip}"
+                                                                Click="CopyAuthTicket_Click"/>
+                                                        <Button Content="VIEW DETAILS"
+                                                                Style="{StaticResource ActionChip}"
+                                                                Click="ViewDetails_Click"/>
+                                                        <Button Content="REFRESH INFO"
+                                                                Style="{StaticResource ActionChip}"
+                                                                Click="RefreshAccount_Click"/>
+                                                        <Button Content="LOGOUT SESSIONS"
+                                                                Style="{StaticResource ActionChip}"
+                                                                Click="LogoutOtherSessions_Click"/>
+                                                    </WrapPanel>
+                                                </StackPanel>
+                                            </materialDesign:Card>
+
+                                            <!-- ── Avatar Tools ────────────────────────────── -->
+                                            <materialDesign:Card Margin="0,0,0,10" Background="{DynamicResource SurfaceBrush}">
+                                                <StackPanel Margin="14">
+                                                    <TextBlock Text="AVATAR TOOLS"
+                                                               Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                               Opacity="0.6" Margin="0,0,0,10"/>
+                                                    <Grid Margin="0,0,0,8">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <ComboBox x:Name="OutfitCombo"
+                                                                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                                                                  materialDesign:HintAssist.Hint="Select outfit"
+                                                                  DisplayMemberPath="Name"
+                                                                  Margin="0,0,6,0"/>
+                                                        <Button Grid.Column="1" Content="LOAD OUTFITS"
+                                                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                                Click="LoadOutfits_Click"
+                                                                FontSize="10" Height="34" Padding="8,0" Margin="0,0,6,0"/>
+                                                        <Button Grid.Column="2" Content="APPLY OUTFIT"
+                                                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                                                Click="ApplyOutfit_Click"
+                                                                FontSize="10" Height="34" Padding="8,0"/>
+                                                    </Grid>
+                                                    <WrapPanel>
+                                                        <Button Content="COPY AVATAR JSON"
+                                                                Style="{StaticResource ActionChip}"
+                                                                Click="CopyAvatar_Click"
+                                                                ToolTip="Copy this account's avatar config to clipboard"/>
+                                                        <Button Content="PASTE AVATAR"
+                                                                Style="{StaticResource ActionChip}"
+                                                                Click="PasteAvatar_Click"
+                                                                ToolTip="Apply avatar JSON from clipboard to this account"/>
+                                                    </WrapPanel>
+                                                </StackPanel>
+                                            </materialDesign:Card>
+
+                                            <!-- ── Account Modification ───────────────────── -->
+                                            <materialDesign:Card Margin="0,0,0,10" Background="{DynamicResource SurfaceBrush}">
+                                                <StackPanel Margin="14">
+                                                    <TextBlock Text="ACCOUNT MODIFICATION"
+                                                               Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                               Opacity="0.6" Margin="0,0,0,10"/>
+
+                                                    <!-- Set display name -->
+                                                    <Grid Margin="0,0,0,8">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBox x:Name="SetDisplayNameBox"
+                                                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                                 materialDesign:HintAssist.Hint="New display name"
+                                                                 Margin="0,0,6,0"/>
+                                                        <Button Grid.Column="1" Content="SET NAME"
+                                                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                                                Click="SetDisplayName_Click"
+                                                                FontSize="10" Height="34" Padding="10,0"/>
+                                                    </Grid>
+
+                                                    <!-- Change email -->
+                                                    <Grid Margin="0,0,0,8">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBox x:Name="ChangeEmailNewBox"
+                                                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                                 materialDesign:HintAssist.Hint="New email"
+                                                                 Margin="0,0,6,0"/>
+                                                        <PasswordBox x:Name="ChangeEmailPassBox"
+                                                                     Grid.Column="1"
+                                                                     materialDesign:HintAssist.Hint="Account password"
+                                                                     Margin="0,0,6,0"/>
+                                                        <Button Grid.Column="2" Content="CHANGE EMAIL"
+                                                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                                Click="ChangeEmail_Click"
+                                                                FontSize="10" Height="34" Padding="10,0"/>
+                                                    </Grid>
+
+                                                    <!-- Follow privacy -->
+                                                    <Grid Margin="0,0,0,8">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <ComboBox x:Name="FollowPrivacyCombo"
+                                                                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                                                                  materialDesign:HintAssist.Hint="Follow-me privacy"
+                                                                  SelectedIndex="0"
+                                                                  Margin="0,0,6,0">
+                                                            <ComboBoxItem Content="AllUsers"/>
+                                                            <ComboBoxItem Content="Friends"/>
+                                                            <ComboBoxItem Content="Disabled"/>
+                                                        </ComboBox>
+                                                        <Button Grid.Column="1" Content="SET PRIVACY"
+                                                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                                Click="SetFollowPrivacy_Click"
+                                                                FontSize="10" Height="34" Padding="10,0"/>
+                                                    </Grid>
+
+                                                    <!-- Send friend request -->
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBox x:Name="FriendRequestBox"
+                                                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                                 materialDesign:HintAssist.Hint="User ID to add as friend"
+                                                                 Margin="0,0,6,0"/>
+                                                        <Button Grid.Column="1" Content="ADD FRIEND"
+                                                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                                Click="SendFriendRequest_Click"
+                                                                FontSize="10" Height="34" Padding="10,0"/>
+                                                    </Grid>
+                                                </StackPanel>
+                                            </materialDesign:Card>
+
+                                            <!-- ── PIN & Security ─────────────────────────── -->
+                                            <materialDesign:Card Background="{DynamicResource SurfaceBrush}">
+                                                <StackPanel Margin="14">
+                                                    <TextBlock Text="PIN &amp; SECURITY"
+                                                               Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                               Opacity="0.6" Margin="0,0,0,10"/>
+                                                    <Grid Margin="0,0,0,10">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <PasswordBox x:Name="UnlockPinBox"
+                                                                     materialDesign:HintAssist.Hint="4-digit PIN (if set)"
+                                                                     MaxLength="4"
+                                                                     Margin="0,0,6,0"/>
+                                                        <Button Grid.Column="1" Content="UNLOCK PIN"
+                                                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                                Click="UnlockPin_Click"
+                                                                FontSize="10" Height="34" Padding="10,0"/>
+                                                    </Grid>
+                                                    <Button Content="UNBLOCK ALL USERS"
+                                                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                            Click="UnblockAll_Click"
+                                                            HorizontalAlignment="Left"
+                                                            Foreground="{DynamicResource MaterialDesignValidationErrorBrush}"
+                                                            BorderBrush="{DynamicResource MaterialDesignValidationErrorBrush}"
+                                                            FontSize="10" Height="30" Padding="10,0"
+                                                            ToolTip="Unblock every user on this account's block list"/>
+                                                </StackPanel>
+                                            </materialDesign:Card>
+
+                                        </StackPanel>
+                                    </ScrollViewer>
+
+                                    <!-- Save -->
+                                    <StackPanel Grid.Row="2" Orientation="Horizontal"
+                                                HorizontalAlignment="Right" Margin="0,10,0,0">
+                                        <Button x:Name="SaveButton" Content="SAVE CHANGES"
+                                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                                Click="SaveAccount_Click" IsEnabled="False"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </Grid>
+
+                        <!-- ══════════════════ SERVERS PAGE ══════════════════ -->
+                        <Grid x:Name="PageServers" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="340"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Grid Grid.Column="0" Margin="0,0,10,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <materialDesign:Card Grid.Row="0" Margin="0,0,0,10"
+                                                     Background="{DynamicResource SurfaceBrush}">
+                                    <StackPanel Margin="14">
+                                        <Grid Margin="0,0,0,8">
+                                            <TextBlock Text="SAVED SERVERS"
+                                                       Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                       Opacity="0.6" VerticalAlignment="Center"/>
+                                            <Button HorizontalAlignment="Right"
+                                                    Style="{StaticResource MaterialDesignIconButton}"
+                                                    Click="AddSavedServer_Click" ToolTip="Add server"
+                                                    Width="28" Height="28">
+                                                <materialDesign:PackIcon Kind="Plus" Width="16" Height="16"/>
+                                            </Button>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="ShareLinkBox"
+                                                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                     materialDesign:HintAssist.Hint="Paste share link to add private server"
+                                                     FontSize="11" Margin="0,0,6,0"/>
+                                            <Button Grid.Column="1"
+                                                    Style="{StaticResource MaterialDesignRaisedButton}"
+                                                    Content="PARSE" Click="ParseShareLink_Click"
+                                                    FontSize="11" Padding="8,4"/>
+                                        </Grid>
+
+                                        <ListBox x:Name="SavedServerList"
+                                                 Background="Transparent" BorderThickness="0"
+                                                 MaxHeight="160"
+                                                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Name}"
+                                                                       Style="{StaticResource MaterialDesignSubtitle2TextBlock}"/>
+                                                            <TextBlock Text="{Binding JoinMode}"
+                                                                       Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                                       Opacity="0.5"/>
+                                                        </StackPanel>
+                                                        <Button Grid.Column="1" Content="JOIN ALL"
+                                                                Style="{StaticResource MaterialDesignFlatButton}"
+                                                                Click="JoinAllSaved_Click"
+                                                                Tag="{Binding}"
+                                                                FontSize="10" Padding="6,2" Margin="4,0"/>
+                                                        <Button Grid.Column="2"
+                                                                Style="{StaticResource MaterialDesignIconButton}"
+                                                                Click="RemoveSavedServer_Click"
+                                                                Tag="{Binding}"
+                                                                Width="24" Height="24">
+                                                            <materialDesign:PackIcon Kind="Close" Width="12" Height="12"/>
+                                                        </Button>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </StackPanel>
+                                </materialDesign:Card>
+
+                                <materialDesign:Card Grid.Row="1"
+                                                     Background="{DynamicResource SurfaceBrush}">
+                                    <Grid Margin="14">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Grid Margin="0,0,0,8">
+                                            <TextBlock Text="ACCOUNT PRESENCE"
+                                                       Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                       Opacity="0.6" VerticalAlignment="Center"/>
+                                            <Button HorizontalAlignment="Right"
+                                                    Style="{StaticResource MaterialDesignFlatButton}"
+                                                    Content="REFRESH" Click="RefreshPresence_Click"
+                                                    FontSize="10" Padding="8,2"/>
+                                        </Grid>
+                                        <ListBox x:Name="PresenceList" Grid.Row="1"
+                                                 Background="Transparent" BorderThickness="0"
+                                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,4">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="36"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Ellipse Width="30" Height="30">
+                                                            <Ellipse.Fill>
+                                                                <ImageBrush ImageSource="{Binding AvatarUrl}"
+                                                                            Stretch="UniformToFill"/>
+                                                            </Ellipse.Fill>
+                                                        </Ellipse>
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center"
+                                                                    Margin="8,0">
+                                                            <TextBlock Text="{Binding DisplayName}"
+                                                                       Style="{StaticResource MaterialDesignSubtitle2TextBlock}"
+                                                                       FontSize="12"/>
+                                                            <TextBlock Text="{Binding StatusText}"
+                                                                       Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                                       Opacity="0.6" FontSize="11"
+                                                                       TextTrimming="CharacterEllipsis"/>
+                                                        </StackPanel>
+                                                        <Button Grid.Column="2" Content="JOIN"
+                                                                Style="{StaticResource MaterialDesignFlatButton}"
+                                                                Click="JoinPresence_Click"
+                                                                Tag="{Binding}"
+                                                                FontSize="10" Padding="6,2"
+                                                                Visibility="{Binding JoinVisible}"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </Grid>
+                                </materialDesign:Card>
+                            </Grid>
+
+                            <Grid Grid.Column="1">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <materialDesign:Card Grid.Row="0" Margin="0,0,0,10"
+                                                     Background="{DynamicResource SurfaceBrush}">
+                                    <StackPanel Margin="14">
+                                        <TextBlock Text="MULTI-ACCOUNT LAUNCH"
+                                                   Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                   Opacity="0.6" Margin="0,0,0,10"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="110"/>
+                                                <ColumnDefinition Width="60"/>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="*" MinWidth="60"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="MultiPlaceIdBox"
+                                                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                     materialDesign:HintAssist.Hint="Place ID"
+                                                     Margin="0,0,6,0"/>
+                                            <TextBox x:Name="MultiDelayBox" Grid.Column="1"
+                                                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                     materialDesign:HintAssist.Hint="Delay s"
+                                                     Text="8" Margin="0,0,6,0"/>
+                                            <ComboBox x:Name="JoinModeCombo" Grid.Column="2"
+                                                      Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                                                      materialDesign:HintAssist.Hint="Join mode"
+                                                      SelectedIndex="0" Margin="0,0,6,0">
+                                                <ComboBoxItem Content="Any server"/>
+                                                <ComboBoxItem Content="Lowest pop"/>
+                                                <ComboBoxItem Content="Random low pop"/>
+                                                <ComboBoxItem Content="Specific server"/>
+                                            </ComboBox>
+                                            <TextBox x:Name="MultiServerIdBox" Grid.Column="3"
+                                                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                     materialDesign:HintAssist.Hint="Server ID (Specific)"
+                                                     Margin="0,0,6,0"/>
+                                            <Button Grid.Column="4" Content="LAUNCH ALL"
+                                                    Style="{StaticResource MaterialDesignRaisedButton}"
+                                                    Click="LaunchAll_Click" Margin="0,0,6,0"/>
+                                            <Button Grid.Column="5" Content="STOP"
+                                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                    Click="StopLaunch_Click"
+                                                    x:Name="StopLaunchBtn"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </materialDesign:Card>
+
+                                <Grid Grid.Row="1" Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="130"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="PlaceIdSearchBox"
+                                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                             materialDesign:HintAssist.Hint="Place ID"
+                                             Margin="0,0,8,0"/>
+                                    <ComboBox x:Name="AccountSelectorCombo" Grid.Column="2"
+                                              Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                                              materialDesign:HintAssist.Hint="Account to join with"
+                                              DisplayMemberPath="DisplayName"
+                                              Width="180" Margin="0,0,8,0"/>
+                                    <Button Grid.Column="3" Content="BROWSE"
+                                            Style="{StaticResource MaterialDesignRaisedButton}"
+                                            Click="BrowseServers_Click"/>
+                                </Grid>
+
+                                <materialDesign:Card Grid.Row="2" Padding="0"
+                                                     Background="{DynamicResource SurfaceBrush}">
+                                    <DataGrid x:Name="ServerGrid"
+                                              Background="Transparent" BorderThickness="0"
+                                              AutoGenerateColumns="False" IsReadOnly="True"
+                                              SelectionMode="Single" CanUserResizeRows="False"
+                                              Style="{StaticResource MaterialDesignDataGrid}">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Server ID" Binding="{Binding Id}" Width="*"/>
+                                            <DataGridTextColumn Header="Players" Binding="{Binding Playing}" Width="65"/>
+                                            <DataGridTextColumn Header="Max" Binding="{Binding MaxPlayers}" Width="50"/>
+                                            <DataGridTextColumn Header="Ping" Binding="{Binding Ping}" Width="50"/>
+                                            <DataGridTemplateColumn Header="Join" Width="70">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <Button Content="JOIN"
+                                                                Style="{StaticResource MaterialDesignFlatButton}"
+                                                                Click="JoinServer_Click" Tag="{Binding Id}"
+                                                                Padding="4,2" FontSize="11"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </materialDesign:Card>
+                            </Grid>
+                        </Grid>
+
+                        <!-- ══════════════════ INSTANCES PAGE ══════════════════ -->
+                        <Grid x:Name="PageInstances" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <materialDesign:Card Grid.Row="0" Margin="0,0,0,10"
+                                                 Background="{DynamicResource SurfaceBrush}">
+                                <Grid Margin="14,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="Fire" Width="18" Height="18"
+                                                                     Foreground="{DynamicResource PrimaryHueMidBrush}"
+                                                                     VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBlock Text="HOT!"
+                                                       FontSize="15" FontWeight="Bold"
+                                                       Foreground="{DynamicResource PrimaryHueMidBrush}"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="HotLabelText"
+                                                   Text="Slot 1 — your featured hotbar item"
+                                                   Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                   Opacity="0.5"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                                VerticalAlignment="Center">
+                                        <TextBox x:Name="HotLabelBox"
+                                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                 materialDesign:HintAssist.Hint="Label (e.g. Flag)"
+                                                 Width="130" Margin="0,0,10,0"
+                                                 VerticalAlignment="Center"
+                                                 TextChanged="HotLabelBox_TextChanged"
+                                                 ToolTip="Name what's in hotbar slot 1"/>
+                                        <Button Content="🔥  USE ON ALL"
+                                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                                FontSize="14" FontWeight="Bold"
+                                                Height="44" Padding="18,0"
+                                                Click="Hot_Click"
+                                                ToolTip="Press hotbar slot 1 on every running Roblox instance"/>
+                                    </StackPanel>
+                                </Grid>
+                            </materialDesign:Card>
+
+                            <materialDesign:Card Grid.Row="1" Margin="0,0,0,10"
+                                                 Background="{DynamicResource SurfaceBrush}">
+                                <StackPanel Margin="14">
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="RUNNING ROBLOX INSTANCES"
+                                                       Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                       Opacity="0.6"/>
+                                            <TextBlock x:Name="InstanceCountText"
+                                                       Text="0 instances running"
+                                                       Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                       Opacity="0.5"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="REFRESH"
+                                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                Click="RefreshInstances_Click" Margin="0,0,8,0"/>
+                                        <Button Grid.Column="2" Content="CASCADE"
+                                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                                Click="CascadeInstances_Click" Margin="0,0,8,0"
+                                                ToolTip="Arrange all Roblox windows diagonally"/>
+                                        <Button Grid.Column="3" Content="KILL ALL"
+                                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                                Background="{DynamicResource MaterialDesignValidationErrorBrush}"
+                                                BorderBrush="{DynamicResource MaterialDesignValidationErrorBrush}"
+                                                Click="KillAllInstances_Click"/>
+                                    </Grid>
+
+                                    <Separator Style="{StaticResource MaterialDesignDarkSeparator}" Margin="0,0,0,10"/>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="120"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="ANTI-AFK"
+                                                       Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                       Opacity="0.6"/>
+                                            <TextBlock x:Name="AntiAfkStatusText"
+                                                       Text="Off — instances will idle-kick after ~20 min"
+                                                       Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                       Opacity="0.5"/>
+                                        </StackPanel>
+                                        <TextBox x:Name="AfkIntervalBox" Grid.Column="1"
+                                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                 materialDesign:HintAssist.Hint="Interval (sec)"
+                                                 Text="60" Width="120" Margin="0,0,8,0"
+                                                 VerticalAlignment="Center"/>
+                                        <ToggleButton x:Name="AntiAfkToggle" Grid.Column="2"
+                                                      Style="{StaticResource MaterialDesignSwitchToggleButton}"
+                                                      Content="Enable" VerticalAlignment="Center"
+                                                      Checked="AntiAfk_Checked"
+                                                      Unchecked="AntiAfk_Unchecked"/>
+                                    </Grid>
+
+                                    <Separator Style="{StaticResource MaterialDesignDarkSeparator}" Margin="0,10,0,10"/>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="HOVERBOARD"
+                                                       Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                       Opacity="0.6"/>
+                                            <TextBlock x:Name="HoverboardStatusText"
+                                                       Text="Equip / unequip hoverboard on every running instance"
+                                                       Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                       Opacity="0.5"/>
+                                        </StackPanel>
+                                        <TextBox x:Name="HoverboardKeyBox" Grid.Column="1"
+                                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                 materialDesign:HintAssist.Hint="Key"
+                                                 MaxLength="1" Text="E" Width="68"
+                                                 CharacterCasing="Upper"
+                                                 Margin="0,0,8,0" VerticalAlignment="Center"
+                                                 ToolTip="Single key that equips your hoverboard (check your Roblox hotbar)"/>
+                                        <Button Grid.Column="2" Content="SEND TO ALL"
+                                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                                Click="HoverboardSend_Click"
+                                                VerticalAlignment="Center"
+                                                ToolTip="Presses the hoverboard key in every Roblox window"/>
+                                    </Grid>
+
+                                    <Separator Style="{StaticResource MaterialDesignDarkSeparator}" Margin="0,10,0,10"/>
+
+                                    <StackPanel>
+                                        <TextBlock Text="HOTBAR — SEND TO ALL INSTANCES"
+                                                   Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                   Opacity="0.6" Margin="0,0,0,6"/>
+                                        <WrapPanel Orientation="Horizontal">
+                                            <Button Content="1" Width="48" Height="48" Margin="4"
+                                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                    Click="Hotbar_Click" Tag="1"/>
+                                            <Button Content="2" Width="48" Height="48" Margin="4"
+                                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                    Click="Hotbar_Click" Tag="2"/>
+                                            <Button Content="3" Width="48" Height="48" Margin="4"
+                                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                    Click="Hotbar_Click" Tag="3"/>
+                                            <Button Content="4" Width="48" Height="48" Margin="4"
+                                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                    Click="Hotbar_Click" Tag="4"/>
+                                            <Button Content="5" Width="48" Height="48" Margin="4"
+                                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                    Click="Hotbar_Click" Tag="5"/>
+                                            <Button Content="6" Width="48" Height="48" Margin="4"
+                                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                    Click="Hotbar_Click" Tag="6"/>
+                                            <Button Content="7" Width="48" Height="48" Margin="4"
+                                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                    Click="Hotbar_Click" Tag="7"/>
+                                            <Button Content="8" Width="48" Height="48" Margin="4"
+                                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                    Click="Hotbar_Click" Tag="8"/>
+                                            <Button Content="9" Width="48" Height="48" Margin="4"
+                                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                    Click="Hotbar_Click" Tag="9"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </materialDesign:Card>
+
+                            <materialDesign:Card Grid.Row="2" Padding="0"
+                                                 Background="{DynamicResource SurfaceBrush}">
+                                <DataGrid x:Name="InstanceGrid"
+                                          Background="Transparent" BorderThickness="0"
+                                          AutoGenerateColumns="False" IsReadOnly="True"
+                                          SelectionMode="Single" CanUserResizeRows="False"
+                                          Style="{StaticResource MaterialDesignDataGrid}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="PID"        Binding="{Binding Pid}"       Width="70"/>
+                                        <DataGridTextColumn Header="Process"    Binding="{Binding Name}"      Width="180"/>
+                                        <DataGridTextColumn Header="Started"    Binding="{Binding StartTime}" Width="*"/>
+                                        <DataGridTextColumn Header="Memory"     Binding="{Binding Memory}"    Width="100"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </materialDesign:Card>
+                        </Grid>
+
+                        <!-- ══════════════════ MACROS PAGE ══════════════════ -->
+                        <ScrollViewer x:Name="PageMacros" Visibility="Collapsed"
+                                      VerticalScrollBarVisibility="Auto">
+                            <StackPanel MaxWidth="780">
+
+                                <materialDesign:Card Margin="0,0,0,10"
+                                                     Background="{DynamicResource SurfaceBrush}">
+                                    <StackPanel Margin="14,12">
+                                        <TextBlock Text="MACRO STUDIO"
+                                                   FontSize="14" FontWeight="Bold"
+                                                   Foreground="{DynamicResource PrimaryHueMidBrush}" Margin="0,0,0,4"/>
+                                        <TextBlock x:Name="AutomationStatusText"
+                                                   Text="Record on the TOP-LEFT Roblox tab once → plays on every tab. Hotkeys: F6 record, F7 play, F8 stop."
+                                                   Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                   Opacity="0.55" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                        <TextBlock x:Name="WindowLayoutText" Opacity="0.45"
+                                                   Style="{StaticResource MaterialDesignCaptionTextBlock}" Margin="0,0,0,10"/>
+
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="80"/>
+                                                <ColumnDefinition Width="80"/>
+                                                <ColumnDefinition Width="70"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox x:Name="SessionCombo" Grid.Column="0"
+                                                      materialDesign:HintAssist.Hint="Session / macro name"
+                                                      DisplayMemberPath="Name" IsEditable="True"
+                                                      Margin="0,0,8,0"/>
+                                            <ComboBox x:Name="StepCountCombo" Grid.Column="1"
+                                                      SelectedIndex="4" Margin="0,0,8,0"
+                                                      ToolTip="How many clicks to record (1–10)">
+                                                <ComboBoxItem Content="1"/>
+                                                <ComboBoxItem Content="2"/>
+                                                <ComboBoxItem Content="3"/>
+                                                <ComboBoxItem Content="4"/>
+                                                <ComboBoxItem Content="5"/>
+                                                <ComboBoxItem Content="6"/>
+                                                <ComboBoxItem Content="7"/>
+                                                <ComboBoxItem Content="8"/>
+                                                <ComboBoxItem Content="9"/>
+                                                <ComboBoxItem Content="10"/>
+                                            </ComboBox>
+                                            <TextBox x:Name="StepDelayBox" Grid.Column="2"
+                                                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                     materialDesign:HintAssist.Hint="ms"
+                                                     Text="400" Margin="0,0,8,0"/>
+                                            <TextBox x:Name="LoopCountBox" Grid.Column="3"
+                                                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                     materialDesign:HintAssist.Hint="Loops"
+                                                     Text="1"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="Speed" Style="{StaticResource MaterialDesignCaptionTextBlock}" Opacity="0.6"/>
+                                                <Slider x:Name="SpeedSlider" Minimum="0.5" Maximum="3" Value="1"
+                                                        TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                                        ToolTip="Delay between steps (higher = faster)"/>
+                                            </StackPanel>
+                                            <ToggleButton x:Name="LoopForeverToggle" Grid.Column="1"
+                                                          Style="{StaticResource MaterialDesignSwitchToggleButton}"
+                                                          Content="Loop ∞" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                        </Grid>
+
+                                        <WrapPanel Margin="0,0,0,8">
+                                            <Button Content="● RECORD (F6)" Height="44" Padding="16,0" Margin="0,0,8,8"
+                                                    Style="{StaticResource MaterialDesignRaisedButton}"
+                                                    Click="RecordSession_Click"/>
+                                            <Button Content="▶ PLAY ALL (F7)" Height="44" Padding="16,0" Margin="0,0,8,8"
+                                                    Style="{StaticResource MaterialDesignRaisedButton}"
+                                                    Click="PlaySession_Click"/>
+                                            <Button Content="■ STOP (F8)" Height="44" Padding="16,0" Margin="0,0,8,8"
+                                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                    Click="StopSession_Click"/>
+                                            <Button Content="CASCADE" Height="44" Padding="12,0" Margin="0,0,8,8"
+                                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                    Click="CascadeInstances_Click"/>
+                                        </WrapPanel>
+                                        <TextBlock x:Name="SessionStepsText"
+                                                   Text="0 steps recorded"
+                                                   Style="{StaticResource MaterialDesignCaptionTextBlock}" Opacity="0.5"/>
+                                    </StackPanel>
+                                </materialDesign:Card>
+
+                                <materialDesign:Card Margin="0,0,0,10"
+                                                     Background="{DynamicResource SurfaceBrush}">
+                                    <StackPanel Margin="14,12">
+                                        <TextBlock Text="MAILBOX — SEND GEMS (all accounts)"
+                                                   FontSize="13" FontWeight="Bold"
+                                                   Foreground="{DynamicResource PrimaryHueMidBrush}" Margin="0,0,0,6"/>
+                                        <TextBlock TextWrapping="Wrap" Opacity="0.5" Margin="0,0,0,10"
+                                                   Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                   Text="Record: tp_spawn, mailbox_walk, mailbox_ui, mailbox_note, mailbox_confirm, each gem tier. App types username + random note."/>
+
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="120"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="MailboxRecipientBox"
+                                                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                     materialDesign:HintAssist.Hint="Recipient Roblox username"/>
+                                            <ComboBox x:Name="GemTierCombo" Grid.Column="1" Margin="8,0,0,0"
+                                                      materialDesign:HintAssist.Hint="Gem tier"
+                                                      DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                                        </Grid>
+
+                                        <WrapPanel>
+                                            <Button Content="RECORD GEM TIER"
+                                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                    Margin="0,0,8,8" Click="RecordGemTier_Click"
+                                                    ToolTip="1 click on the in-game gem amount button (500k, 1m, etc.)"/>
+                                            <Button Content="SEND FROM ALL ACCOUNTS"
+                                                    Style="{StaticResource MaterialDesignRaisedButton}"
+                                                    Height="40" Padding="16,0" Margin="0,0,8,8"
+                                                    Click="MailboxSendAll_Click"/>
+                                        </WrapPanel>
+                                        <TextBlock x:Name="MailboxStatusText" Opacity="0.5"
+                                                   Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                   Text="Setup macros in the dropdown first"/>
+                                    </StackPanel>
+                                </materialDesign:Card>
+
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- ══════════════════ SETTINGS PAGE ══════════════════ -->
+                        <ScrollViewer x:Name="PageSettings" Visibility="Collapsed"
+                                      VerticalScrollBarVisibility="Auto">
+                            <StackPanel MaxWidth="580">
+
+                                <materialDesign:Card Margin="0,0,0,10"
+                                                     Background="{DynamicResource SurfaceBrush}">
+                                    <StackPanel Margin="16,14">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <materialDesign:PackIcon Kind="CodeBraces" Width="20" Height="20"
+                                                                     Foreground="{DynamicResource PrimaryHueMidBrush}"
+                                                                     VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <TextBlock Text="100% OPEN SOURCE"
+                                                       FontSize="14" FontWeight="Bold"
+                                                       Foreground="{DynamicResource PrimaryHueMidBrush}"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12"
+                                                   Style="{StaticResource MaterialDesignBody1TextBlock}"
+                                                   Opacity="0.75"
+                                                   Text="This project is 100% open-source! We honestly don't care if you skid or rip the code — go ahead and use it! All we ask is that you support us by joining our Discord community!"/>
+                                        <WrapPanel>
+                                            <Button Content="Join Discord"
+                                                    Style="{StaticResource MaterialDesignRaisedButton}"
+                                                    Click="OpenDiscord_Click" Margin="0,0,8,0">
+                                                <Button.ContentTemplate>
+                                                    <DataTemplate>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <materialDesign:PackIcon Kind="Forum" Width="16" Height="16"
+                                                                                     VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                            <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </Button.ContentTemplate>
+                                            </Button>
+                                            <Button Content="guiltyhub.lol"
+                                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                    Click="OpenWebsite_Click">
+                                                <Button.ContentTemplate>
+                                                    <DataTemplate>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <materialDesign:PackIcon Kind="Web" Width="16" Height="16"
+                                                                                     VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                            <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </Button.ContentTemplate>
+                                            </Button>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </materialDesign:Card>
+
+                                <materialDesign:Card Margin="0,0,0,10"
+                                                     Background="{DynamicResource SurfaceBrush}">
+                                    <StackPanel Margin="14">
+                                        <TextBlock Text="APPEARANCE"
+                                                   Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                   Opacity="0.6" Margin="0,0,0,10"/>
+                                        <ComboBox x:Name="ThemeCombo"
+                                                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                                                  materialDesign:HintAssist.Hint="Theme"
+                                                  SelectionChanged="ThemeCombo_SelectionChanged">
+                                            <ComboBoxItem Content="Dark Purple"/>
+                                            <ComboBoxItem Content="Dark Red"/>
+                                            <ComboBoxItem Content="All Black"/>
+                                            <ComboBoxItem Content="Dark Blue"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </materialDesign:Card>
+
+                                <materialDesign:Card Margin="0,0,0,10"
+                                                     Background="{DynamicResource SurfaceBrush}">
+                                    <StackPanel Margin="14">
+                                        <TextBlock Text="PASSWORD LOCK"
+                                                   Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                   Opacity="0.6" Margin="0,0,0,4"/>
+                                        <TextBlock Text="Encrypts your account data with AES-256. Required on every launch."
+                                                   Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                   Opacity="0.5" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                        <WrapPanel>
+                                            <Button x:Name="SetPasswordBtn" Content="SET PASSWORD"
+                                                    Style="{StaticResource MaterialDesignRaisedButton}"
+                                                    Click="SetPassword_Click" Margin="0,0,6,0"/>
+                                            <Button x:Name="ChangePasswordBtn" Content="CHANGE"
+                                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                    Click="ChangePassword_Click"
+                                                    Visibility="Collapsed" Margin="0,0,6,0"/>
+                                            <Button x:Name="RemovePasswordBtn" Content="REMOVE"
+                                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                    Click="RemovePassword_Click"
+                                                    Foreground="{DynamicResource MaterialDesignValidationErrorBrush}"
+                                                    BorderBrush="{DynamicResource MaterialDesignValidationErrorBrush}"
+                                                    Visibility="Collapsed"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </materialDesign:Card>
+
+                                <materialDesign:Card Margin="0,0,0,10"
+                                                     Background="{DynamicResource SurfaceBrush}">
+                                    <StackPanel Margin="14">
+                                        <TextBlock Text="LOCAL API SERVER"
+                                                   Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                   Opacity="0.6" Margin="0,0,0,10"/>
+                                        <ToggleButton x:Name="ServerEnabledCheck"
+                                                      Style="{StaticResource MaterialDesignSwitchToggleButton}"
+                                                      Content="Enable (localhost only)"
+                                                      Checked="ServerSettings_Changed"
+                                                      Unchecked="ServerSettings_Changed"
+                                                      Margin="0,0,0,12"/>
+                                        <TextBox x:Name="PortBox"
+                                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                 materialDesign:HintAssist.Hint="Port"
+                                                 Width="120" HorizontalAlignment="Left"
+                                                 Margin="0,0,0,12"
+                                                 TextChanged="ServerSettings_Changed_Text"/>
+                                        <TextBox x:Name="TokenBox"
+                                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                 materialDesign:HintAssist.Hint="Auth Token (auto-generated)"
+                                                 IsReadOnly="True" Margin="0,0,0,14"/>
+                                        <Separator Style="{StaticResource MaterialDesignDarkSeparator}"
+                                                   Margin="0,0,0,10"/>
+                                        <TextBlock Text="ENABLED ENDPOINTS"
+                                                   Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                   Opacity="0.6" Margin="0,0,0,8"/>
+                                        <CheckBox x:Name="GetCookieCheck"
+                                                  Style="{StaticResource MaterialDesignCheckBox}"
+                                                  Content="GetCookie  ⚠ exposes raw .ROBLOSECURITY token"
+                                                  Foreground="{DynamicResource MaterialDesignValidationErrorBrush}"
+                                                  Checked="ServerSettings_Changed"
+                                                  Unchecked="ServerSettings_Changed"
+                                                  Margin="0,0,0,6"/>
+                                        <CheckBox x:Name="GetAccountsCheck"
+                                                  Style="{StaticResource MaterialDesignCheckBox}"
+                                                  Content="GetAccounts"
+                                                  Checked="ServerSettings_Changed"
+                                                  Unchecked="ServerSettings_Changed"/>
+                                    </StackPanel>
+                                </materialDesign:Card>
+
+                                <materialDesign:Card Margin="0,0,0,10"
+                                                     Background="{DynamicResource SurfaceBrush}">
+                                    <StackPanel Margin="14">
+                                        <TextBlock Text="LAUNCH"
+                                                   Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                   Opacity="0.6" Margin="0,0,0,10"/>
+                                        <TextBox x:Name="LaunchDelayBox"
+                                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                 materialDesign:HintAssist.Hint="Default delay between accounts (seconds)"
+                                                 Width="300" HorizontalAlignment="Left"
+                                                 TextChanged="ServerSettings_Changed_Text"/>
+                                    </StackPanel>
+                                </materialDesign:Card>
+
+                                <materialDesign:Card Margin="0,0,0,10"
+                                                     Background="{DynamicResource SurfaceBrush}">
+                                    <StackPanel Margin="14">
+                                        <TextBlock Text="MULTI-INSTANCE"
+                                                   Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                   Opacity="0.6" Margin="0,0,0,4"/>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12"
+                                                   Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                   Opacity="0.5">
+                                            Closes the Roblox singleton mutex before each launch so multiple
+                                            Roblox windows can run at the same time. Required for running
+                                            40+ accounts on one machine. Enable this before clicking Launch All.
+                                        </TextBlock>
+                                        <ToggleButton x:Name="MultiInstanceCheck"
+                                                      Style="{StaticResource MaterialDesignSwitchToggleButton}"
+                                                      Content="Kill singleton mutex on each launch"
+                                                      Checked="MultiInstance_Changed"
+                                                      Unchecked="MultiInstance_Changed"/>
+                                    </StackPanel>
+                                </materialDesign:Card>
+
+                                <materialDesign:Card Margin="0,0,0,10"
+                                                     Background="{DynamicResource SurfaceBrush}">
+                                    <StackPanel Margin="14">
+                                        <TextBlock Text="LAUNCH GUARD"
+                                                   Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                   Opacity="0.6" Margin="0,0,0,4"/>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12"
+                                                   Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                   Opacity="0.5">
+                                            Before launching an account, check if it is already in an active
+                                            Roblox session. A popup will list any active accounts so you can
+                                            skip or launch anyway.
+                                        </TextBlock>
+                                        <ToggleButton x:Name="CheckActiveCheck"
+                                                      Style="{StaticResource MaterialDesignSwitchToggleButton}"
+                                                      Content="Warn if account is already in-game"
+                                                      Checked="CheckActive_Changed"
+                                                      Unchecked="CheckActive_Changed"/>
+                                    </StackPanel>
+                                </materialDesign:Card>
+
+                                <materialDesign:Card Margin="0,0,0,10"
+                                                     Background="{DynamicResource SurfaceBrush}">
+                                    <StackPanel Margin="14">
+                                        <TextBlock Text="CAPTCHA SOLVING (OPTIONAL)"
+                                                   Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                   Opacity="0.6" Margin="0,0,0,4"/>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12"
+                                                   Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                   Opacity="0.5">
+                                            Automatically solve FunCaptcha when bulk-logging in with username
+                                            and password. Requires a NoCaptcha AI or 2Captcha API key.
+                                        </TextBlock>
+                                        <ComboBox x:Name="CaptchaProviderCombo"
+                                                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                                                  materialDesign:HintAssist.Hint="Service"
+                                                  Margin="0,0,0,8">
+                                            <ComboBoxItem Content="NoCaptcha AI"/>
+                                            <ComboBoxItem Content="2Captcha"/>
+                                        </ComboBox>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="CaptchaApiKeyBox"
+                                                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                                     materialDesign:HintAssist.Hint="API key"
+                                                     FontFamily="Consolas" FontSize="11"
+                                                     TextChanged="CaptchaApiKey_Changed"/>
+                                            <Button Grid.Column="1" Content="SAVE"
+                                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                    Click="SaveCaptchaKey_Click"
+                                                    Margin="8,0,0,0"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </materialDesign:Card>
+
+                                <materialDesign:Card Margin="0,0,0,12" Padding="16"
+                                                     Background="{DynamicResource SurfaceBrush}">
+                                    <StackPanel>
+                                        <TextBlock Text="PRO LICENSE"
+                                                   Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                   Opacity="0.5" Margin="0,0,0,8"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="Unlock Bulk Login, Browser Password Import &amp; Captcha Solving"
+                                                           Style="{StaticResource MaterialDesignBody2TextBlock}"
+                                                           FontSize="12" TextWrapping="Wrap"/>
+                                                <TextBlock Text="Get a key at guiltyhub.lol"
+                                                           Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                           Opacity="0.5" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="MANAGE KEY"
+                                                    Style="{StaticResource MaterialDesignRaisedButton}"
+                                                    Click="ManageLicense_Click"
+                                                    Margin="12,0,0,0"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </materialDesign:Card>
+
+                                <materialDesign:Card Margin="0,0,0,12" Padding="16"
+                                                     Background="{DynamicResource SurfaceBrush}">
+                                    <StackPanel>
+                                        <TextBlock Text="GUILTYHUB ACCOUNT"
+                                                   Style="{StaticResource MaterialDesignOverlineTextBlock}"
+                                                   Opacity="0.5" Margin="0,0,0,8"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock x:Name="AccountDisplayName"
+                                                           Text="Guest"
+                                                           Style="{StaticResource MaterialDesignBody2TextBlock}"
+                                                           FontSize="13" FontWeight="SemiBold"/>
+                                                <TextBlock x:Name="AccountEmail"
+                                                           Text="Not signed in"
+                                                           Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                                           Opacity="0.5" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                <Button x:Name="LoginBtn"
+                                                        Content="SIGN IN"
+                                                        Style="{StaticResource MaterialDesignRaisedButton}"
+                                                        Click="AccountLogin_Click"
+                                                        Margin="12,0,0,0"/>
+                                                <Button x:Name="LogoutBtn"
+                                                        Content="SIGN OUT"
+                                                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                        Click="AccountLogout_Click"
+                                                        Margin="12,0,0,0"
+                                                        Visibility="Collapsed"/>
+                                                <Button x:Name="GetVipBtn"
+                                                        Content="⭐ GET VIP"
+                                                        Style="{StaticResource MaterialDesignRaisedButton}"
+                                                        Click="GetVip_Click"
+                                                        Margin="8,0,0,0"
+                                                        Visibility="Collapsed"
+                                                        Background="#8b5cf6"
+                                                        BorderBrush="#6d28d9"
+                                                        ToolTip="Open the GuiltyHub store to upgrade to VIP"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </materialDesign:Card>
+
+                            </StackPanel>
+                        </ScrollViewer>
+
+                    </Grid>
+                </Grid>
+            </Grid>
+
+            <!-- ── Status Bar ────────────────────────────────────────── -->
+            <Border Grid.Row="2" Background="#080716" CornerRadius="0,0,10,10">
+                <Grid Margin="12,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="StatusText" Text="Ready"
+                                   Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                   Foreground="White" Opacity="0.75" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="UserStatusText" Text=""
+                                   Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                   Foreground="White" Opacity="0.4"
+                                   Margin="12,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource MaterialDesignFlatButton}"
+                                Foreground="White" FontSize="11" Height="28" Padding="8,0"
+                                Click="OpenWebsite_Click" ToolTip="Visit guiltyhub.lol">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Web" Width="13" Height="13"
+                                                         VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <TextBlock Text="guiltyhub.lol" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource MaterialDesignFlatButton}"
+                                Foreground="White" FontSize="11" Height="28" Padding="8,0"
+                                Click="OpenDiscord_Click" ToolTip="Join our Discord">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Forum" Width="13" Height="13"
+                                                         VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <TextBlock Text="Discord" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

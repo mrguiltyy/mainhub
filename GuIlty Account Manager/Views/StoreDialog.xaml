@@ -1,0 +1,230 @@
+<Window x:Class="GuIltyAccountManager.Views.StoreDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        TextElement.FontFamily="{materialDesign:MaterialDesignFont}"
+        Background="Transparent"
+        Title="GuiltyHub Store"
+        Width="860" Height="680"
+        WindowStyle="None" AllowsTransparency="True"
+        ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterOwner"
+        Loaded="Window_Loaded"
+        Closing="Window_Closing">
+
+    <Window.Triggers>
+        <EventTrigger RoutedEvent="Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                     From="0" To="1" Duration="0:0:0.18"/>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </Window.Triggers>
+
+    <Border Background="{DynamicResource BackgroundBrush}"
+            BorderBrush="{DynamicResource MaterialDesignDivider}"
+            BorderThickness="1" CornerRadius="10">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="40" ShadowDepth="0" Opacity="0.8" Color="Black"/>
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>   <!-- Header -->
+                <RowDefinition Height="Auto"/>   <!-- Nav bar -->
+                <RowDefinition Height="*"/>      <!-- Browser -->
+                <RowDefinition Height="Auto"/>   <!-- Status bar -->
+            </Grid.RowDefinitions>
+
+            <!-- ── Header ─────────────────────────────────────────────── -->
+            <Border Grid.Row="0" CornerRadius="10,10,0,0" Padding="16,12"
+                    MouseLeftButtonDown="Header_MouseDown">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#8b5cf6" Offset="0"/>
+                        <GradientStop Color="#6d28d9" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <DockPanel>
+                    <!-- Close -->
+                    <Button DockPanel.Dock="Right"
+                            Style="{StaticResource MaterialDesignIconButton}"
+                            Foreground="White" Width="32" Height="32"
+                            Click="Close_Click" ToolTip="Close">
+                        <materialDesign:PackIcon Kind="Close" Width="14" Height="14"/>
+                    </Button>
+
+                    <!-- Minimize -->
+                    <Button DockPanel.Dock="Right"
+                            Style="{StaticResource MaterialDesignIconButton}"
+                            Foreground="White" Width="32" Height="32"
+                            Click="Minimize_Click" ToolTip="Minimize" Margin="0,0,4,0">
+                        <materialDesign:PackIcon Kind="WindowMinimize" Width="14" Height="14"/>
+                    </Button>
+
+                    <!-- Title -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="ShoppingOutline" Width="22" Height="22"
+                                                 Foreground="White" VerticalAlignment="Center"
+                                                 Margin="0,0,10,0"/>
+                        <StackPanel>
+                            <TextBlock Text="GuiltyHub Store"
+                                       Foreground="White" FontSize="14" FontWeight="Bold"/>
+                            <TextBlock Text="Secure checkout powered by SellHub"
+                                       Foreground="#c4b5fd" FontSize="10"/>
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- ── Nav bar ─────────────────────────────────────────────── -->
+            <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+                    BorderThickness="0,0,0,1" Padding="10,6">
+                <DockPanel>
+                    <!-- Nav buttons -->
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,8,0">
+                        <Button x:Name="BackBtn"
+                                Style="{StaticResource MaterialDesignIconButton}"
+                                Width="28" Height="28" Click="Back_Click"
+                                ToolTip="Back" IsEnabled="False">
+                            <materialDesign:PackIcon Kind="ArrowLeft" Width="14" Height="14"/>
+                        </Button>
+                        <Button x:Name="RefreshBtn"
+                                Style="{StaticResource MaterialDesignIconButton}"
+                                Width="28" Height="28" Click="Refresh_Click"
+                                ToolTip="Reload page" Margin="2,0,0,0">
+                            <materialDesign:PackIcon Kind="Refresh" Width="14" Height="14"/>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Open in browser -->
+                    <Button DockPanel.Dock="Right"
+                            Style="{StaticResource MaterialDesignIconButton}"
+                            Width="28" Height="28" Click="OpenExternal_Click"
+                            ToolTip="Open in default browser" Margin="4,0,0,0">
+                        <materialDesign:PackIcon Kind="OpenInNew" Width="13" Height="13"/>
+                    </Button>
+
+                    <!-- URL bar -->
+                    <Border Background="{DynamicResource BackgroundBrush}"
+                            BorderBrush="{DynamicResource MaterialDesignDivider}"
+                            BorderThickness="1" CornerRadius="6" Padding="8,4">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon x:Name="LockIcon" Kind="LockOutline"
+                                                     Width="13" Height="13"
+                                                     Foreground="#6ee7b7"
+                                                     VerticalAlignment="Center"
+                                                     Margin="0,0,5,0"/>
+                            <TextBlock x:Name="UrlBar"
+                                       Text="Loading…"
+                                       FontSize="11" FontFamily="Consolas"
+                                       Foreground="{DynamicResource MaterialDesignBody}"
+                                       Opacity="0.7" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Border>
+                </DockPanel>
+            </Border>
+
+            <!-- ── Browser ─────────────────────────────────────────────── -->
+            <Grid Grid.Row="2">
+                <wv2:WebView2 x:Name="Browser"/>
+
+                <!-- Loading overlay -->
+                <Border x:Name="LoadingOverlay" Background="{DynamicResource BackgroundBrush}"
+                        Opacity="0.95" Visibility="Visible">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}"
+                                     Width="40" Height="40" IsIndeterminate="True"
+                                     Foreground="{DynamicResource PrimaryBrush}"/>
+                        <TextBlock Text="Loading store…" Margin="0,12,0,0"
+                                   HorizontalAlignment="Center"
+                                   Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                                   Opacity="0.6"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- VIP success overlay -->
+                <Border x:Name="VipSuccessOverlay" Visibility="Collapsed"
+                        CornerRadius="0,0,10,10">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#1a0d2e" Offset="0"/>
+                            <GradientStop Color="#0d0821" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <!-- Glow ring -->
+                        <Border Width="80" Height="80" CornerRadius="40"
+                                HorizontalAlignment="Center" Margin="0,0,0,20">
+                            <Border.Background>
+                                <SolidColorBrush Color="#8b5cf6" Opacity="0.15"/>
+                            </Border.Background>
+                            <Border BorderBrush="#8b5cf6" BorderThickness="1.5" CornerRadius="40">
+                                <materialDesign:PackIcon Kind="Crown" Width="36" Height="36"
+                                                         Foreground="#8b5cf6"
+                                                         HorizontalAlignment="Center"
+                                                         VerticalAlignment="Center"/>
+                            </Border>
+                        </Border>
+                        <TextBlock Text="VIP Activated! 🎉"
+                                   FontSize="22" FontWeight="Black"
+                                   Foreground="White" TextAlignment="Center"
+                                   Margin="0,0,0,8"/>
+                        <TextBlock Text="Your account has been upgraded to VIP."
+                                   FontSize="14" Foreground="#c4b5fd"
+                                   TextAlignment="Center" Margin="0,0,0,4"/>
+                        <TextBlock Text="Restart the app to unlock all VIP features."
+                                   FontSize="12" Foreground="#9090a8"
+                                   TextAlignment="Center" Margin="0,0,0,28"/>
+                        <Button Content="CLOSE"
+                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                Height="40" Padding="32,0" FontWeight="Bold"
+                                Click="Close_Click"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ── Status bar ──────────────────────────────────────────── -->
+            <Border Grid.Row="3" Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource MaterialDesignDivider}"
+                    BorderThickness="0,1,0,0" Padding="12,7" CornerRadius="0,0,10,10">
+                <DockPanel>
+                    <!-- Security badge -->
+                    <Border DockPanel.Dock="Left"
+                            Background="rgba(110,231,183,0.1)"
+                            BorderBrush="rgba(110,231,183,0.25)"
+                            BorderThickness="1" CornerRadius="6" Padding="6,3" Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="12" Height="12"
+                                                     Foreground="#6ee7b7" VerticalAlignment="Center"
+                                                     Margin="0,0,4,0"/>
+                            <TextBlock Text="Secure · Payments by SellHub"
+                                       FontSize="10" FontWeight="SemiBold"
+                                       Foreground="#6ee7b7" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Manual refresh VIP button -->
+                    <Button x:Name="CheckVipBtn"
+                            DockPanel.Dock="Right"
+                            Content="CHECK VIP STATUS"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Height="28" Padding="10,0" FontSize="10" FontWeight="Bold"
+                            Click="CheckVip_Click"
+                            Visibility="Collapsed"/>
+
+                    <!-- Status message -->
+                    <TextBlock x:Name="StatusText"
+                               Text="Browse and purchase VIP access below."
+                               Style="{StaticResource MaterialDesignCaptionTextBlock}"
+                               Opacity="0.5" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
